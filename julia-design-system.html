@@ -1972,6 +1972,10 @@ function switchAnalyzeMode(mode) {
   if (mode === 'api') checkApiKeyStatus();
 }
 
+function goToSettings() {
+  switchView('settings', document.querySelector('[data-view="settings"]'));
+}
+
 function checkApiKeyStatus() {
   const bar = document.getElementById('apikey-status-bar');
   if (!bar) return;
@@ -1986,7 +1990,7 @@ function checkApiKeyStatus() {
     bar.style.background = 'rgba(192,57,43,0.1)';
     bar.style.border = '1px solid rgba(192,57,43,0.3)';
     bar.style.color = 'var(--accent)';
-    bar.innerHTML = '⚠️ 尚未設定 API Key &nbsp;—&nbsp; <span style="cursor:pointer;text-decoration:underline;" onclick="switchView('settings',document.querySelector('[data-view=settings]'))">前往設定 →</span>';
+    bar.innerHTML = '⚠️ 尚未設定 API Key &nbsp;—&nbsp; <span style="cursor:pointer;text-decoration:underline;" onclick="goToSettings()">前往設定 →</span>';
   }
 }
 
