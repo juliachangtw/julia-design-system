@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Julia's Design System</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Cormorant+Garamond:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --surface: #16161a;
+  --surface2: #1e1e24;
+  --border: #2a2a35;
+  --accent: #c0392b;
+  --accent2: #e8d5c4;
+  --text: #f0ece4;
+  --muted: #888;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Noto Sans TC', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --shadow: 0 2px 12px rgba(0,0,0,0.4);
+  --transition: 0.25s ease;
+}
+
+/* ── THEME: Light ── */
+[data-theme="light"] {
+  --bg: #f5f2ee;
+  --surface: #ffffff;
+  --surface2: #f0ece6;
+  --border: #ddd8d0;
+  --accent: #c0392b;
+  --accent2: #7a2020;
+  --text: #1a1a1a;
+  --muted: #777;
+  --shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+
+/* ── THEME: Warm Sepia ── */
+[data-theme="sepia"] {
+  --bg: #f2ead8;
+  --surface: #faf5e8;
+  --surface2: #ede4cc;
+  --border: #d4c9a8;
+  --accent: #8b4513;
+  --accent2: #5c2d0a;
+  --text: #2c1a0e;
+  --muted: #8a7a60;
+  --shadow: 0 2px 12px rgba(80,40,0,0.15);
+}
+
+/* ── THEME: Slate ── */
+[data-theme="slate"] {
+  --bg: #1e2433;
+  --surface: #262e42;
+  --surface2: #2e3850;
+  --border: #3a4560;
+  --accent: #6b8cff;
+  --accent2: #a0b8ff;
+  --text: #e8eaf6;
+  --muted: #7a8aaa;
+  --shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+
+/* ── THEME: Pure Light ── */
+[data-theme="white"] {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface2: #f0f0f0;
+  --border: #e0e0e0;
+  --accent: #c0392b;
+  --accent2: #7a2020;
+  --text: #111111;
+  --muted: #666;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+
+/* ── Layout ── */
+.app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+.brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+.sidebar-section { padding: 16px 24px 8px; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 24px;
+  font-size: 13px; color: var(--muted);
+  cursor: pointer; transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--text); border-left-color: var(--accent); background: var(--surface2); }
+.nav-icon { width: 16px; text-align: center; }
+
+.active-style-box {
+  margin: 16px;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  border-left: 3px solid var(--accent);
+}
+.active-style-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.active-style-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.active-style-colors { display: flex; gap: 5px; margin-top: 8px; }
+.color-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+
+/* ── Main ── */
+.main { padding: 36px 40px; overflow-y: auto; }
+
+/* ── Views ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── Page header ── */
+.page-header { margin-bottom: 32px; }
+.page-title { font-family: var(--font-display); font-size: 32px; color: var(--text); margin-bottom: 6px; }
+.page-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* ── Style Cards Grid ── */
+.styles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+
+.style-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.style-card:hover { transform: translateY(-4px); border-color: #444; }
+.style-card.active-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.style-card .active-badge {
+  display: none; position: absolute; top: 10px; right: 10px;
+  background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  padding: 3px 9px; border-radius: 20px;
+}
+.style-card.active-card .active-badge { display: block; }
+
+.card-preview { height: 160px; overflow: hidden; position: relative; }
+.card-info { padding: 16px 18px 18px; }
+.card-style-name { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.card-style-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+.card-colors { display: flex; gap: 6px; align-items: center; }
+.card-color { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+.card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.btn-sm {
+  padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  cursor: pointer; border: none; letter-spacing: 0.5px; transition: all 0.2s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #a93226; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: #555; }
+.btn-danger { background: transparent; color: #e74c3c; border: 1px solid #e74c3c; }
+.btn-danger:hover { background: rgba(231,76,60,0.1); }
+
+/* ── Upload Section ── */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 48px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: var(--surface);
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(192,57,43,0.05);
+}
+.upload-zone input[type=file] { display: none; }
+.upload-icon { font-size: 40px; margin-bottom: 12px; }
+.upload-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.upload-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.upload-preview { max-width: 100%; max-height: 300px; border-radius: 12px; margin-top: 20px; border: 1px solid var(--border); }
+
+.analyzing-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 24px;
+  display: none;
+}
+.analyzing-box.show { display: block; }
+.analyzing-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.dot-anim { display: inline-flex; gap: 4px; }
+.dot-anim span {
+  width: 6px; height: 6px; background: var(--accent);
+  border-radius: 50%; animation: bounce 1.2s infinite;
+}
+.dot-anim span:nth-child(2) { animation-delay: 0.2s; }
+.dot-anim span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+.result-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 20px;
+  display: none;
+}
+.result-box.show { display: block; }
+.result-preview-area { margin: 16px 0; border-radius: 10px; overflow: hidden; }
+
+/* ── Template Generator ── */
+.format-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+.format-tab {
+  padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted);
+  transition: all 0.2s;
+}
+.format-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.format-tab:hover:not(.active) { color: var(--text); border-color: #555; }
+
+.template-area {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.template-toolbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.template-toolbar-title { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.copy-btn {
+  padding: 5px 14px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s;
+}
+.copy-btn:hover { border-color: #555; }
+.copy-btn.copied { background: #27ae60; color: #fff; border-color: #27ae60; }
+.template-code {
+  padding: 20px 22px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: #c8d0d8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+/* ── Preview pane ── */
+.preview-frame {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-top: 24px;
+}
+.preview-label {
+  background: var(--surface2);
+  padding: 8px 18px;
+  font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Settings ── */
+.settings-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.settings-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.form-input {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 9px 13px;
+  color: var(--text); font-size: 13px; font-family: var(--font-body);
+  transition: border-color 0.2s;
+}
+.form-input:focus { outline: none; border-color: var(--accent); }
+.color-input-row { display: flex; align-items: center; gap: 8px; }
+.color-swatch { width: 36px; height: 36px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+.save-btn {
+  padding: 10px 28px; border-radius: 8px;
+  background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 700;
+  border: none; cursor: pointer; transition: background 0.2s;
+  letter-spacing: 0.5px;
+}
+.save-btn:hover { background: #a93226; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: #27ae60; color: #fff;
+  padding: 12px 22px; border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+  opacity: 0; transform: translateY(12px);
+  transition: all 0.3s; pointer-events: none;
+  z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .main { padding: 24px 20px; }
+}
+
+/* ── Theme Toggle ── */
+.theme-toggle-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 12px 16px;
+  margin: 0 16px 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.theme-toggle-label {
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-right: 2px; white-space: nowrap;
+}
+.theme-btn {
+  width: 28px; height: 28px; border-radius: 7px;
+  border: 2px solid transparent;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.theme-btn:hover { transform: scale(1.1); }
+.theme-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(192,57,43,0.25); }
+.theme-btn[data-t="dark"]  { background: #0c0c0f; }
+.theme-btn[data-t="light"] { background: #f5f2ee; }
+.theme-btn[data-t="sepia"] { background: #f2ead8; }
+.theme-btn[data-t="slate"] { background: #1e2433; }
+.theme-btn[data-t="white"] { background: #ffffff; border: 2px solid #e0e0e0; }
+
+/* ── Upload thumbnails ── */
+.thumb-wrap {
+  position: relative; width: 90px; height: 90px;
+  border-radius: 8px; overflow: hidden;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-remove {
+  position: absolute; top: 3px; right: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,0,0,0.65); color: #fff;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; line-height: 1;
+}
+.thumb-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.5); color: #fff;
+  font-size: 9px; text-align: center; padding: 2px 0; letter-spacing: 1px;
+}
+.thumb-add {
+  width: 90px; height: 90px; border-radius: 8px;
+  border: 2px dashed var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--muted); font-size: 11px; gap: 4px;
+  flex-shrink: 0; transition: border-color 0.2s;
+}
+.thumb-add:hover { border-color: var(--accent); color: var(--accent); }
+.email-subtabs {
+  display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.email-subtab {
+  padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--muted);
+  transition: all 0.2s;
+}
+.email-subtab.active { background: var(--surface); color: var(--text); border-color: var(--accent); }
+.email-subtab:hover:not(.active) { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-name">Julia's DS</div>
+      <div class="brand-sub">Design System</div>
+    </div>
+
+    <div class="active-style-box" id="sidebar-active">
+      <div class="active-style-label">目前使用風格</div>
+      <div class="active-style-name" id="sidebar-style-name">—</div>
+      <div class="active-style-colors" id="sidebar-colors"></div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle-bar">
+      <div class="theme-toggle-label">背景</div>
+      <div class="theme-btn active" data-t="dark"   onclick="setTheme('dark',this)"   title="深色">🌑</div>
+      <div class="theme-btn"        data-t="light"  onclick="setTheme('light',this)"  title="淺色">☀️</div>
+      <div class="theme-btn"        data-t="sepia"  onclick="setTheme('sepia',this)"  title="暖米">📜</div>
+      <div class="theme-btn"        data-t="slate"  onclick="setTheme('slate',this)"  title="藍灰">🌊</div>
+      <div class="theme-btn"        data-t="white"  onclick="setTheme('white',this)"  title="純白">⬜</div>
+    </div>
+
+    <div class="sidebar-section">工具</div>
+    <div class="nav-item active" data-view="styles" onclick="switchView('styles', this)">
+      <span class="nav-icon">🗂</span> 風格庫
+    </div>
+    <div class="nav-item" data-view="upload" onclick="switchView('upload', this)">
+      <span class="nav-icon">🖼</span> 上傳圖片建立風格
+    </div>
+    <div class="nav-item" data-view="templates" onclick="switchView('templates', this)">
+      <span class="nav-icon">📄</span> 模板產生器
+    </div>
+    <div class="nav-item" data-view="settings" onclick="switchView('settings', this)">
+      <span class="nav-icon">⚙️</span> 個人設定
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ── View: Style Library ── -->
+    <div class="view active" id="view-styles">
+      <div class="page-header">
+        <div class="page-title">風格庫</div>
+        <div class="page-desc">管理你的所有設計風格，點擊「設為使用中」即可切換。</div>
+      </div>
+      <div class="styles-grid" id="styles-grid"></div>
+    </div>
+
+    <!-- ── View: Upload ── -->
+    <div class="view" id="view-upload">
+      <div class="page-header">
+        <div class="page-title">從圖片建立風格</div>
+        <div class="page-desc">上傳 1–5 張參考圖，AI 將綜合分析所有圖片的色彩、排版、字體層次，產生一個融合的設計風格。</div>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
+        <div class="upload-icon" id="upload-icon">🖼</div>
+        <div class="upload-title" id="upload-title">拖曳圖片至此，或點擊選擇</div>
+        <div class="upload-desc" id="upload-desc">支援 JPG、PNG、WebP　｜　可一次上傳最多 5 張<br>建議上傳包含：整體版面、標題區、內文段落、色彩應用</div>
+        <!-- Previews grid -->
+        <div id="upload-previews" style="display:none;margin-top:18px;display:none;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
+      </div>
+
+      <!-- File counter + clear -->
+      <div id="upload-meta" style="display:none;margin-top:12px;display:none;align-items:center;gap:12px;">
+        <span id="upload-count" style="font-size:13px;color:var(--muted);"></span>
+        <button class="btn-sm btn-secondary" onclick="resetUpload()" style="padding:4px 12px;font-size:11px;">✕ 清除全部</button>
+        <button class="btn-sm btn-primary" id="analyze-btn" onclick="analyzeImages()" style="padding:5px 16px;font-size:12px;">🤖 開始分析</button>
+      </div>
+
+      <div class="analyzing-box" id="analyzing-box">
+        <div class="analyzing-title">
+          🤖 AI 綜合分析中
+          <div class="dot-anim"><span></span><span></span><span></span></div>
+        </div>
+        <div id="analyzing-status" style="font-size:13px;color:var(--muted)">正在讀取所有圖片...</div>
+        <div id="analyze-progress" style="margin-top:10px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;">
+          <div id="analyze-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.5s ease;border-radius:2px;"></div>
+        </div>
+      </div>
+
+      <div class="result-box" id="result-box">
+        <div style="font-size:16px;font-weight:700;margin-bottom:16px;">✨ 分析完成 — 新風格預覽</div>
+        <div class="result-preview-area" id="result-preview"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn-sm btn-primary" onclick="saveGeneratedStyle()">✚ 加入風格庫</button>
+          <button class="btn-sm btn-secondary" onclick="resetUpload()">重新上傳</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── View: Templates ── -->
+    <div class="view" id="view-templates">
+      <div class="page-header">
+        <div class="page-title">模板產生器</div>
+        <div class="page-desc">以目前使用中的風格，產生各格式的可用模板。</div>
+      </div>
+
+      <div class="format-tabs">
+        <div class="format-tab active" onclick="switchFormat('email', this)">📧 HTML Email</div>
+        <div class="format-tab" onclick="switchFormat('html', this)">🌐 HTML 網頁</div>
+        <div class="format-tab" onclick="switchFormat('markdown', this)">📝 Markdown</div>
+        <div class="format-tab" onclick="switchFormat('word', this)">📄 Word 指引</div>
+        <div class="format-tab" onclick="switchFormat('ppt', this)">📊 PPT 指引</div>
+      </div>
+
+      <!-- Email Sub-format selector (only shown when Email tab active) -->
+      <div class="email-subtabs" id="email-subtabs">
+        <div class="email-subtab active" data-sub="general" onclick="switchEmailSub('general',this)">📰 一般電子報</div>
+        <div class="email-subtab" data-sub="news" onclick="switchEmailSub('news',this)">🗞 新聞收集摘要</div>
+      </div>
+
+      <div class="template-area">
+        <div class="template-toolbar">
+          <div class="template-toolbar-title" id="template-format-label">HTML Email 模板</div>
+          <button class="copy-btn" id="copy-btn" onclick="copyTemplate()">複製全部</button>
+        </div>
+        <div class="template-code" id="template-code"></div>
+      </div>
+
+      <div class="preview-frame" id="email-preview-frame" style="display:none">
+        <div class="preview-label">預覽效果</div>
+        <iframe id="preview-iframe" style="width:100%;height:500px;border:none;background:#fff;"></iframe>
+      </div>
+    </div>
+
+    <!-- ── View: Settings ── -->
+    <div class="view" id="view-settings">
+      <div class="page-header">
+        <div class="page-title">個人設定</div>
+        <div class="page-desc">設定你的基本資訊，所有模板將自動帶入。</div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">👤 品牌資訊</div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">名稱 / 品牌名</div>
+            <input class="form-input" id="s-name" placeholder="Julia" value="Julia">
+          </div>
+          <div class="form-group">
+            <div class="form-label">職稱 / 副標</div>
+            <input class="form-input" id="s-title" placeholder="Content Creator">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Email</div>
+            <input class="form-input" id="s-email" placeholder="julia@example.com">
+          </div>
+          <div class="form-group">
+            <div class="form-label">網站 / 連結</div>
+            <input class="form-input" id="s-website" placeholder="https://julia.com">
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">😊 Emoji 使用規則</div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">使用頻率</div>
+            <select class="form-input" id="s-emoji">
+              <option value="selective">只在重點處點綴使用（推薦）</option>
+              <option value="always">每個標題都加</option>
+              <option value="never">不使用 Emoji</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">簽名 Emoji</div>
+            <input class="form-input" id="s-sig-emoji" placeholder="✍️" value="✍️">
+          </div>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveSettings()">儲存設定</button>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+const STORAGE_KEY = 'julia_ds_v2';
+let state = {
+  activeStyleId: 'editorial',
+  userName: 'Julia',
+  userTitle: '',
+  userEmail: '',
+  userWebsite: '',
+  emojiRule: 'selective',
+  sigEmoji: '✍️',
+  theme: 'dark',
+  styles: {}
+};
+let currentEmailSub = 'general';
+
+// ════════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════════
+function setTheme(t, el) {
+  document.documentElement.setAttribute('data-theme', t === 'dark' ? '' : t);
+  if (t === 'dark') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  state.theme = t;
+  saveState();
+}
+
+function applyTheme(t) {
+  if (!t || t === 'dark') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.t === (t || 'dark'));
+  });
+}
+
+// ════════════════════════════════════════════
+// BUILT-IN STYLES
+// ════════════════════════════════════════════
+const BUILTIN_STYLES = {
+  editorial: {
+    id: 'editorial',
+    name: '雜誌編輯風',
+    desc: '米白底黑字，紅色點綴，報刊質感。適合深度文章、知識型電子報。',
+    colors: ['#f9f5ee','#1a1a1a','#c0392b','#888888'],
+    colorNames: ['背景','文字','強調','次要'],
+    builtin: true,
+    previewHtml: `
+      <div style="background:#f9f5ee;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-family:'Playfair Display',serif;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:17px;font-weight:900;color:#1a1a1a;letter-spacing:-0.5px;">THE DIGEST</div>
+          <div style="font-size:9px;color:#888;letter-spacing:2px;">2026 · Julia</div>
+        </div>
+        <div style="height:2px;background:#1a1a1a;"></div>
+        <div style="font-size:16px;font-weight:700;color:#1a1a1a;line-height:1.25;">深度觀察：值得關注的<br>五個設計趨勢</div>
+        <div style="font-size:11px;color:#555;border-left:3px solid #c0392b;padding-left:9px;">精選內容，每週送達你的信箱。</div>
+      </div>`
+  },
+  corporate: {
+    id: 'corporate',
+    name: '企業簡潔風',
+    desc: '深藍白底，清晰層級，專業可信。適合企業報告、B2B 溝通。',
+    colors: ['#ffffff','#1e3a8a','#2563eb','#64748b'],
+    colorNames: ['背景','深藍','主色','次要'],
+    builtin: true,
+    previewHtml: `
+      <div style="background:#fff;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;font-family:sans-serif;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:24px;height:24px;background:#1e3a8a;border-radius:5px;"></div>
+          <span style="font-size:13px;font-weight:700;color:#1e3a8a;">Julia Brand</span>
+        </div>
+        <div style="font-size:16px;font-weight:700;color:#111;">季度業績報告摘要</div>
+        <div style="height:2px;background:#2563eb;width:36px;"></div>
+        <div style="font-size:11px;color:#555;line-height:1.6;">本季業績超出目標 12%，主要動能來自亞太市場擴展。</div>
+        <div style="background:#2563eb;color:#fff;padding:5px 14px;border-radius:4px;font-size:10px;font-weight:600;width:fit-content;">查看完整報告 →</div>
+      </div>`
+  },
+  warm: {
+    id: 'warm',
+    name: '活潑暖色風',
+    desc: '橘色系搭配米白，活力帶溫度。適合品牌電子報、行銷推廣。',
+    colors: ['#fff7ed','#431407','#ea580c','#fed7aa'],
+    colorNames: ['背景','深色','主橘','淺橘'],
+    builtin: true,
+    previewHtml: `
+      <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;">
+        <div style="background:#ea580c;color:#fff;font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;width:fit-content;">🔥 本週精選</div>
+        <div style="font-size:16px;font-weight:700;color:#431407;font-family:'Playfair Display',serif;">打造有溫度的品牌體驗</div>
+        <div style="display:flex;gap:8px;">
+          <div style="background:#fff;border-radius:7px;padding:7px 10px;flex:1;text-align:center;">
+            <div style="font-size:15px;">🎯</div>
+            <div style="font-size:9px;color:#9a3412;font-weight:600;">達成率</div>
+            <div style="font-size:13px;font-weight:700;color:#431407;">94%</div>
+          </div>
+          <div style="background:#fff;border-radius:7px;padding:7px 10px;flex:1;text-align:center;">
+            <div style="font-size:15px;">⭐</div>
+            <div style="font-size:9px;color:#9a3412;font-weight:600;">評分</div>
+            <div style="font-size:13px;font-weight:700;color:#431407;">4.8</div>
+          </div>
+          <div style="background:#fff;border-radius:7px;padding:7px 10px;flex:1;text-align:center;">
+            <div style="font-size:15px;">🚀</div>
+            <div style="font-size:9px;color:#9a3412;font-weight:600;">成長</div>
+            <div style="font-size:13px;font-weight:700;color:#431407;">+32%</div>
+          </div>
+        </div>
+      </div>`
+  },
+  luxury: {
+    id: 'luxury',
+    name: '高端奢華風',
+    desc: '黑金配色，纖細排版，沉穩貴氣。適合精品、高端服務。',
+    colors: ['#0a0a0a','#f5f0e8','#d4af37','#2a2a2a'],
+    colorNames: ['背景','文字','金色','邊框'],
+    builtin: true,
+    previewHtml: `
+      <div style="background:#0a0a0a;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;">
+        <div style="width:60px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
+        <div style="font-size:9px;letter-spacing:5px;text-transform:uppercase;color:#d4af37;">Exclusive</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#f5f0e8;letter-spacing:1px;line-height:1.2;">致臻之選<br>無可比擬</div>
+        <div style="width:60px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
+      </div>`
+  },
+  tech: {
+    id: 'tech',
+    name: '科技數據風',
+    desc: '深底藍綠螢光，數據視覺化感強。適合科技產品、AI 服務。',
+    colors: ['#020b14','#e0f7ff','#00d4ff','#0066ff'],
+    colorNames: ['背景','文字','青藍','深藍'],
+    builtin: true,
+    previewHtml: `
+      <div style="background:#020b14;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,0.05)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.05)1px,transparent 1px);background-size:22px 22px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#00d4ff;letter-spacing:2px;position:relative;">SYSTEM REPORT</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#e0f7ff;position:relative;">AI <span style="color:#00d4ff;">驅動</span>分析報告</div>
+        <div style="display:flex;gap:10px;position:relative;">
+          <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:5px;padding:5px 10px;">
+            <div style="font-family:monospace;font-size:14px;color:#00d4ff;font-weight:700;">98.2%</div>
+            <div style="font-size:8px;color:#4a8fa0;">準確率</div>
+          </div>
+          <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:5px;padding:5px 10px;">
+            <div style="font-family:monospace;font-size:14px;color:#00d4ff;font-weight:700;">2.4M</div>
+            <div style="font-size:8px;color:#4a8fa0;">筆數</div>
+          </div>
+        </div>
+      </div>`
+  },
+  pastel: {
+    id: 'pastel',
+    name: '柔和粉彩風',
+    desc: '紫粉綠柔色系，圓潤版型，溫柔氛圍。適合個人品牌、創作者。',
+    colors: ['#fdf4ff','#1e1b4b','#7c3aed','#f0fdf4'],
+    colorNames: ['背景','深色','紫色','綠底'],
+    builtin: true,
+    previewHtml: `
+      <div style="background:linear-gradient(135deg,#fdf4ff,#f0f4ff,#f0fdf4);padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+        <div style="display:inline-flex;align-items:center;gap:5px;background:#ede9fe;border-radius:20px;padding:4px 12px;width:fit-content;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#7c3aed;"></div>
+          <span style="font-size:10px;color:#5b21b6;font-weight:600;">每週精選更新</span>
+        </div>
+        <div style="font-size:16px;font-weight:700;color:#1e1b4b;line-height:1.3;">用更輕鬆的方式<br>獲取重要資訊 ✨</div>
+        <div style="display:flex;gap:8px;">
+          <div style="background:#ede9fe;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">💜</div>
+          <div style="background:#dcfce7;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">🌱</div>
+          <div style="background:#fce7f3;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">🌸</div>
+        </div>
+      </div>`
+  }
+};
+
+// ════════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════════
+async function loadState() {
+  try {
+    const res = await window.storage.get(STORAGE_KEY);
+    if (res && res.value) {
+      const saved = JSON.parse(res.value);
+      // Restore scalar fields
+      ['activeStyleId','userName','userTitle','userEmail','userWebsite','emojiRule','sigEmoji','theme'].forEach(k => {
+        if (saved[k] !== undefined) state[k] = saved[k];
+      });
+      // Merge: builtin first, then custom on top
+      state.styles = { ...BUILTIN_STYLES, ...(saved.customStyles || {}) };
+    } else {
+      state.styles = { ...BUILTIN_STYLES };
+    }
+  } catch(e) {
+    state.styles = { ...BUILTIN_STYLES };
+  }
+  applyTheme(state.theme || 'dark');
+  renderAll();
+}
+
+async function saveState() {
+  // Only save custom (non-builtin) styles + metadata — builtin styles are always reconstructed from code
+  const customStyles = {};
+  Object.entries(state.styles).forEach(([k, v]) => {
+    if (!v.builtin) customStyles[k] = v;
+  });
+  const toSave = {
+    activeStyleId: state.activeStyleId,
+    userName: state.userName,
+    userTitle: state.userTitle,
+    userEmail: state.userEmail,
+    userWebsite: state.userWebsite,
+    emojiRule: state.emojiRule,
+    sigEmoji: state.sigEmoji,
+    theme: state.theme,
+    customStyles  // only custom ones
+  };
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(toSave));
+  } catch(e) { console.warn('Storage save failed', e); }
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+function renderAll() {
+  renderSidebar();
+  renderStylesGrid();
+  renderTemplate();
+  loadSettings();
+}
+
+function renderSidebar() {
+  const style = state.styles[state.activeStyleId];
+  if (!style) return;
+  document.getElementById('sidebar-style-name').textContent = style.name;
+  const colorsEl = document.getElementById('sidebar-colors');
+  colorsEl.innerHTML = style.colors.map(c =>
+    `<div class="color-dot" style="background:${c}" title="${c}"></div>`
+  ).join('');
+}
+
+function renderStylesGrid() {
+  const grid = document.getElementById('styles-grid');
+  const styles = Object.values(state.styles);
+  grid.innerHTML = styles.map(s => `
+    <div class="style-card ${s.id === state.activeStyleId ? 'active-card' : ''}" id="card-${s.id}">
+      <div class="active-badge">使用中</div>
+      <div class="card-preview">${s.previewHtml || `<div style="height:160px;background:${s.colors[0]};display:flex;align-items:center;justify-content:center;color:${s.colors[1]};font-size:20px;font-weight:700;">${s.name}</div>`}</div>
+      <div class="card-info">
+        <div class="card-style-name" style="color:${s.colors[2] || s.colors[1]}">${s.name}</div>
+        <div class="card-style-desc">${s.desc}</div>
+        <div class="card-colors">
+          ${s.colors.map((c,i) => `<div class="card-color" style="background:${c}" title="${s.colorNames?.[i]||c}"></div>`).join('')}
+          <span style="font-size:11px;color:var(--muted);margin-left:4px;">${(s.colorNames||[]).join(' · ')}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn-sm btn-primary card-use-btn" data-id="${s.id}">設為使用中</button>
+          ${!s.builtin ? `<button class="btn-sm btn-danger card-del-btn" data-id="${s.id}">刪除</button>` : ''}
+        </div>
+      </div>
+    </div>`).join('');
+
+  // Attach events via delegation (avoids all quote-escaping issues with dynamic IDs)
+  grid.querySelectorAll('.card-use-btn').forEach(btn => {
+    btn.addEventListener('click', () => setActiveStyle(btn.dataset.id));
+  });
+  grid.querySelectorAll('.card-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => deleteStyle(btn.dataset.id));
+  });
+}
+
+// ════════════════════════════════════════════
+// STYLE ACTIONS
+// ════════════════════════════════════════════
+function setActiveStyle(id) {
+  state.activeStyleId = id;
+  saveState();
+  renderSidebar();
+  renderStylesGrid();
+  renderTemplate();
+  showToast(`✅ 已切換至「${state.styles[id].name}」`);
+}
+
+function deleteStyle(id) {
+  const style = state.styles[id];
+  if (!style) return;
+  if (style.builtin) { showToast('⚠️ 內建風格無法刪除'); return; }
+  if (!confirm(`確定要刪除「${style.name}」嗎？`)) return;
+  delete state.styles[id];
+  if (state.activeStyleId === id) state.activeStyleId = 'editorial';
+  saveState();
+  renderAll();
+  showToast('🗑 已刪除風格');
+}
+
+// ════════════════════════════════════════════
+// TEMPLATE GENERATOR
+// ════════════════════════════════════════════
+let currentFormat = 'email';
+
+function switchFormat(fmt, el) {
+  currentFormat = fmt;
+  document.querySelectorAll('.format-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // Show/hide email subtabs
+  const subtabs = document.getElementById('email-subtabs');
+  subtabs.style.display = fmt === 'email' ? 'flex' : 'none';
+  renderTemplate();
+}
+
+function switchEmailSub(sub, el) {
+  currentEmailSub = sub;
+  document.querySelectorAll('.email-subtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTemplate();
+}
+
+function renderTemplate() {
+  const s = state.styles[state.activeStyleId];
+  if (!s) return;
+  const u = state;
+  const sigEmoji = u.sigEmoji || '✍️';
+
+  const labels = {
+    email: currentEmailSub === 'news' ? '🗞 新聞收集摘要 Email 模板' : '📧 一般電子報 Email 模板',
+    html: 'HTML 網頁模板',
+    markdown: 'Markdown 模板',
+    word: 'Word 設計指引',
+    ppt: 'PPT 設計指引'
+  };
+  document.getElementById('template-format-label').textContent = labels[currentFormat];
+
+  let code = '';
+  const frame = document.getElementById('email-preview-frame');
+  const iframe = document.getElementById('preview-iframe');
+
+  if (currentFormat === 'email') {
+    if (currentEmailSub === 'news') {
+      code = generateNewsDigestEmail(s, u, sigEmoji);
+    } else {
+      code = generateEmailTemplate(s, u, sigEmoji);
+    }
+    frame.style.display = 'block';
+    iframe.srcdoc = code;
+  } else if (currentFormat === 'html') {
+    code = generateHTMLTemplate(s, u, sigEmoji);
+    frame.style.display = 'block';
+    iframe.srcdoc = code;
+  } else if (currentFormat === 'markdown') {
+    code = generateMarkdownTemplate(s, u, sigEmoji);
+    frame.style.display = 'none';
+  } else if (currentFormat === 'word') {
+    code = generateWordGuide(s, u);
+    frame.style.display = 'none';
+  } else if (currentFormat === 'ppt') {
+    code = generatePPTGuide(s, u);
+    frame.style.display = 'none';
+  }
+
+  document.getElementById('template-code').textContent = code;
+}
+
+function generateNewsDigestEmail(s, u, emoji) {
+  const [bg, text, accent, muted] = s.colors;
+  const name = u.userName || 'Julia';
+  const today = new Date().toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric' });
+  return `<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name} · 新聞摘要</title>
+</head>
+<body style="margin:0;padding:0;background:#e8e4dc;font-family:'Helvetica Neue',Arial,'Noto Sans TC',sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#e8e4dc;">
+<tr><td align="center" style="padding:32px 16px 48px;">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+  <!-- ── HEADER ── -->
+  <tr>
+    <td style="background:${bg};border-bottom:3px solid ${accent};padding:24px 36px 20px;">
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <div style="font-family:'Georgia',serif;font-size:20px;font-weight:700;color:${text};letter-spacing:-0.3px;">${name}</div>
+            <div style="font-size:9px;color:${muted};letter-spacing:3px;text-transform:uppercase;margin-top:2px;">新聞週報 · News Digest</div>
+          </td>
+          <td align="right">
+            <div style="font-size:10px;color:${muted};letter-spacing:1px;">${today}</div>
+            <div style="font-size:10px;color:${accent};font-weight:600;margin-top:3px;">📰 本週精選</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- ── INTRO / SUMMARY BOX ── -->
+  <tr>
+    <td style="background:${bg};padding:28px 36px 20px;">
+      <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${accent};margin-bottom:10px;">本週摘要 · Weekly Briefing</div>
+      <h1 style="font-family:'Georgia',serif;font-size:24px;font-weight:700;color:${text};margin:0 0 14px;line-height:1.3;">本週你不能錯過的<br>三件大事</h1>
+      <!-- Summary bullet block -->
+      <table width="100%" cellpadding="0" cellspacing="0" style="background:${accent};border-radius:8px;margin-bottom:8px;">
+        <tr>
+          <td style="padding:18px 20px;">
+            <div style="font-size:10px;font-weight:700;color:#fff;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">本期重點速覽</div>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="padding:5px 0;font-size:13px;color:#fff;line-height:1.6;">
+                  <span style="display:inline-block;background:rgba(255,255,255,0.25);border-radius:3px;padding:1px 7px;font-size:10px;font-weight:700;margin-right:8px;">01</span>
+                  【文章一主題】一句話說明這篇的核心洞見
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:13px;color:#fff;line-height:1.6;">
+                  <span style="display:inline-block;background:rgba(255,255,255,0.25);border-radius:3px;padding:1px 7px;font-size:10px;font-weight:700;margin-right:8px;">02</span>
+                  【文章二主題】一句話說明這篇的核心洞見
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:5px 0;font-size:13px;color:#fff;line-height:1.6;">
+                  <span style="display:inline-block;background:rgba(255,255,255,0.25);border-radius:3px;padding:1px 7px;font-size:10px;font-weight:700;margin-right:8px;">03</span>
+                  【文章三主題】一句話說明這篇的核心洞見
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+      <div style="font-size:12px;color:${muted};line-height:1.7;margin-top:12px;">
+        在這裡補充一段編輯導讀，說明本週選題的脈絡，或你對這三篇文章的整體觀察與思考。2-3 句即可。
+      </div>
+    </td>
+  </tr>
+
+  <!-- ── DIVIDER ── -->
+  <tr>
+    <td style="background:${bg};padding:0 36px;">
+      <div style="height:1px;background:${text};opacity:0.1;"></div>
+    </td>
+  </tr>
+
+  <!-- ── ARTICLE 1 ── -->
+  <tr>
+    <td style="background:${bg};padding:24px 36px 0;">
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <div style="display:inline-block;background:${accent};color:#fff;font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:3px;text-transform:uppercase;">必讀 01</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:10px;">
+            <a href="https://article-url-1.com" style="font-family:'Georgia',serif;font-size:18px;font-weight:700;color:${text};text-decoration:none;line-height:1.3;display:block;">
+              文章一標題：放入原文標題或你改寫的標題
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:6px;">
+            <span style="font-size:10px;color:${muted};">出處：</span>
+            <a href="https://article-url-1.com" style="font-size:10px;color:${accent};text-decoration:none;font-weight:600;">來源媒體名稱（如 The Economist）</a>
+            <span style="font-size:10px;color:${muted};"> · 2026.04.22</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:12px;">
+            <p style="font-size:13px;color:${text};line-height:1.9;margin:0;">
+              <strong style="color:${accent};">📌 這篇在說什麼：</strong>用 2-3 句話說明文章的核心主張或報導重點，讓讀者快速掌握內容。
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:10px;">
+            <p style="font-size:13px;color:${text};line-height:1.9;margin:0;">
+              <strong style="color:${text};">💡 為什麼值得讀：</strong>說明這篇文章對讀者有什麼具體價值？帶來什麼新視角、新知識或行動啟發？
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 0 20px;">
+            <a href="https://article-url-1.com" style="display:inline-block;border:1.5px solid ${accent};color:${accent};font-size:11px;font-weight:700;padding:7px 18px;border-radius:4px;text-decoration:none;letter-spacing:0.5px;">閱讀全文 →</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- ── DIVIDER ── -->
+  <tr>
+    <td style="background:${bg};padding:0 36px;">
+      <div style="height:1px;background:${text};opacity:0.08;"></div>
+    </td>
+  </tr>
+
+  <!-- ── ARTICLE 2 ── -->
+  <tr>
+    <td style="background:${bg};padding:24px 36px 0;">
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <div style="display:inline-block;background:${text};color:${bg};font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:3px;text-transform:uppercase;">必讀 02</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:10px;">
+            <a href="https://article-url-2.com" style="font-family:'Georgia',serif;font-size:18px;font-weight:700;color:${text};text-decoration:none;line-height:1.3;display:block;">
+              文章二標題：放入原文標題或你改寫的標題
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:6px;">
+            <span style="font-size:10px;color:${muted};">出處：</span>
+            <a href="https://article-url-2.com" style="font-size:10px;color:${accent};text-decoration:none;font-weight:600;">來源媒體名稱</a>
+            <span style="font-size:10px;color:${muted};"> · 2026.04.21</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:12px;">
+            <p style="font-size:13px;color:${text};line-height:1.9;margin:0;">
+              <strong style="color:${accent};">📌 這篇在說什麼：</strong>用 2-3 句話說明文章的核心主張或報導重點。
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:10px;">
+            <p style="font-size:13px;color:${text};line-height:1.9;margin:0;">
+              <strong style="color:${text};">💡 為什麼值得讀：</strong>說明這篇文章的獨特價值與你的推薦理由。
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 0 20px;">
+            <a href="https://article-url-2.com" style="display:inline-block;border:1.5px solid ${accent};color:${accent};font-size:11px;font-weight:700;padding:7px 18px;border-radius:4px;text-decoration:none;letter-spacing:0.5px;">閱讀全文 →</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- ── DIVIDER ── -->
+  <tr>
+    <td style="background:${bg};padding:0 36px;">
+      <div style="height:1px;background:${text};opacity:0.08;"></div>
+    </td>
+  </tr>
+
+  <!-- ── ARTICLE 3 ── -->
+  <tr>
+    <td style="background:${bg};padding:24px 36px 0;">
+      <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <div style="display:inline-block;background:${muted};color:#fff;font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:3px;text-transform:uppercase;">必讀 03</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:10px;">
+            <a href="https://article-url-3.com" style="font-family:'Georgia',serif;font-size:18px;font-weight:700;color:${text};text-decoration:none;line-height:1.3;display:block;">
+              文章三標題：放入原文標題或你改寫的標題
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:6px;">
+            <span style="font-size:10px;color:${muted};">出處：</span>
+            <a href="https://article-url-3.com" style="font-size:10px;color:${accent};text-decoration:none;font-weight:600;">來源媒體名稱</a>
+            <span style="font-size:10px;color:${muted};"> · 2026.04.20</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:12px;">
+            <p style="font-size:13px;color:${text};line-height:1.9;margin:0;">
+              <strong style="color:${accent};">📌 這篇在說什麼：</strong>用 2-3 句話說明文章的核心主張或報導重點。
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-top:10px;">
+            <p style="font-size:13px;color:${text};line-height:1.9;margin:0;">
+              <strong style="color:${text};">💡 為什麼值得讀：</strong>說明這篇文章的獨特價值與你的推薦理由。
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 0 24px;">
+            <a href="https://article-url-3.com" style="display:inline-block;border:1.5px solid ${accent};color:${accent};font-size:11px;font-weight:700;padding:7px 18px;border-radius:4px;text-decoration:none;letter-spacing:0.5px;">閱讀全文 →</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- ── CLOSING NOTE ── -->
+  <tr>
+    <td style="background:${bg};padding:4px 36px 24px;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${text};opacity-tweak:1;">
+        <tr>
+          <td style="padding-top:20px;">
+            <p style="font-size:13px;color:${muted};line-height:1.8;margin:0;font-style:italic;">
+              本週就到這裡。如果你覺得有幫助，歡迎把這封信轉寄給你覺得會喜歡的朋友 🙌
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- ── FOOTER ── -->
+  <tr>
+    <td style="background:${text};padding:20px 36px;text-align:center;">
+      <div style="font-size:13px;color:${bg};font-weight:600;">${emoji} ${name}${u.userTitle ? ' · ' + u.userTitle : ''}</div>
+      ${u.userEmail ? `<div style="font-size:11px;color:${bg};opacity:0.6;margin-top:5px;">${u.userEmail}</div>` : ''}
+      ${u.userWebsite ? `<div style="margin-top:8px;"><a href="${u.userWebsite}" style="font-size:11px;color:${accent === bg ? '#aaa' : accent};text-decoration:none;">${u.userWebsite}</a></div>` : ''}
+      <div style="font-size:10px;color:${bg};opacity:0.4;margin-top:12px;letter-spacing:1px;">如不想繼續收到此信件，請點此 <a href="#" style="color:${bg};opacity:0.5;">取消訂閱</a></div>
+    </td>
+  </tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function generateEmailTemplate(s, u, emoji) {
+  const [bg, text, accent, muted] = s.colors;
+  return `<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${u.userName || 'Julia'} | 電子報</title>
+</head>
+<body style="margin:0;padding:0;background:#f0ece4;font-family:'Helvetica Neue',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr><td align="center" style="padding:32px 16px;">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+  <!-- Header -->
+  <tr>
+    <td style="background:${bg};padding:28px 36px 20px;border-bottom:3px solid ${accent};">
+      <div style="font-family:'Georgia',serif;font-size:22px;font-weight:700;color:${text};">${u.userName || 'Julia'}</div>
+      <div style="font-size:10px;color:${muted};letter-spacing:3px;text-transform:uppercase;margin-top:2px;">${u.userTitle || 'Newsletter'}</div>
+    </td>
+  </tr>
+
+  <!-- Hero -->
+  <tr>
+    <td style="background:${bg};padding:32px 36px 24px;">
+      <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${accent};margin-bottom:10px;">Vol.01 · 2026</div>
+      <h1 style="font-family:'Georgia',serif;font-size:28px;font-weight:700;color:${text};margin:0 0 12px;line-height:1.25;">在這裡寫下<br>你的主標題</h1>
+      <div style="height:1px;background:${text};opacity:0.15;margin-bottom:14px;"></div>
+      <p style="font-size:14px;color:${muted};line-height:1.8;margin:0;border-left:3px solid ${accent};padding-left:14px;">
+        在這裡放副標或摘要說明，2-3 句話概述這封信的重點。
+      </p>
+    </td>
+  </tr>
+
+  <!-- Main Content -->
+  <tr>
+    <td style="background:${bg};padding:0 36px 28px;">
+      <p style="font-size:14px;color:${text};line-height:1.9;margin:0 0 16px;">正文內容從這裡開始。這裡是第一段，介紹本期主題。</p>
+      <p style="font-size:14px;color:${text};line-height:1.9;margin:0 0 24px;">第二段內容，可以繼續展開細節或分享故事。</p>
+
+      <!-- Highlight Block -->
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+        <tr>
+          <td style="background:${bg};border:1px solid ${accent};border-radius:6px;padding:18px 20px;">
+            <div style="font-size:11px;font-weight:700;color:${accent};letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">重點摘要</div>
+            <div style="font-size:13px;color:${text};line-height:1.8;">
+              • 第一個重要觀點<br>
+              • 第二個重要觀點<br>
+              • 第三個重要觀點
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- CTA -->
+      <table cellpadding="0" cellspacing="0">
+        <tr>
+          <td style="background:${accent};border-radius:5px;padding:10px 24px;">
+            <a href="#" style="color:#fff;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.5px;">了解更多 →</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- Footer -->
+  <tr>
+    <td style="background:${text};padding:20px 36px;text-align:center;">
+      <div style="font-size:12px;color:${bg};opacity:0.8;">${emoji} ${u.userName || 'Julia'}${u.userTitle ? ' · '+u.userTitle : ''}</div>
+      ${u.userEmail ? `<div style="font-size:11px;color:${bg};opacity:0.5;margin-top:4px;">${u.userEmail}</div>` : ''}
+      ${u.userWebsite ? `<div style="margin-top:8px;"><a href="${u.userWebsite}" style="font-size:11px;color:${accent};text-decoration:none;">${u.userWebsite}</a></div>` : ''}
+    </td>
+  </tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function generateHTMLTemplate(s, u, emoji) {
+  const [bg, text, accent, muted] = s.colors;
+  return `<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${u.userName || 'Julia'}</title>
+<style>
+  :root {
+    --bg: ${bg};
+    --text: ${text};
+    --accent: ${accent};
+    --muted: ${muted};
+  }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+         font-family: 'Georgia', serif; line-height: 1.8; }
+  .container { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+  header { border-bottom: 3px solid var(--accent); padding-bottom: 20px; margin-bottom: 36px; }
+  .brand { font-size: 24px; font-weight: 700; }
+  .brand-sub { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 38px; line-height: 1.2; margin: 0 0 12px; }
+  h2 { font-size: 22px; border-bottom: 1px solid; border-color: var(--accent); padding-bottom: 6px; margin: 36px 0 14px; }
+  .deck { border-left: 3px solid var(--accent); padding-left: 14px; color: var(--muted); font-size: 15px; }
+  .btn { display: inline-block; background: var(--accent); color: #fff !important;
+         padding: 10px 24px; border-radius: 5px; text-decoration: none; font-size: 13px; font-weight: 700; margin-top: 20px; }
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid; border-color: var(--muted);
+           font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">${u.userName || 'Julia'}</div>
+    <div class="brand-sub">${u.userTitle || 'Personal Site'}</div>
+  </header>
+  <h1>在這裡寫下<br>你的頁面主標題</h1>
+  <p class="deck">副標說明放在這裡，2-3 句話概述頁面內容。</p>
+  <h2>第一個段落標題</h2>
+  <p>正文內容從這裡開始，這是第一段。</p>
+  <h2>第二個段落標題</h2>
+  <p>第二段內容，繼續展開細節。</p>
+  <a href="#" class="btn">行動按鈕 →</a>
+  <footer>${emoji} ${u.userName || 'Julia'}${u.userEmail ? ' · ' + u.userEmail : ''}${u.userWebsite ? ' · ' + u.userWebsite : ''}</footer>
+</div>
+</body>
+</html>`;
+}
+
+function generateMarkdownTemplate(s, u, emoji) {
+  return `---
+title: 文章標題
+author: ${u.userName || 'Julia'}
+date: ${new Date().toISOString().slice(0,10)}
+tags: [標籤1, 標籤2]
+---
+
+# 文章主標題
+
+> 副標摘要放在這裡，簡短說明本文重點。${u.emojiRule !== 'never' ? ' ✍️' : ''}
+
+---
+
+## 第一個段落標題${u.emojiRule === 'always' ? ' 📌' : ''}
+
+正文內容從這裡開始。這是第一段，介紹主題。
+
+這是第二段，可以繼續展開細節或舉例說明。
+
+---
+
+## 重點整理${u.emojiRule === 'always' ? ' 💡' : ''}
+
+- 第一個重要觀點
+- 第二個重要觀點  
+- 第三個重要觀點
+
+---
+
+## 第二個段落標題${u.emojiRule === 'always' ? ' 🔍' : ''}
+
+繼續你的內容...
+
+\`\`\`
+（如果需要放程式碼或格式化內容，可以放在這裡）
+\`\`\`
+
+---
+
+*${emoji} ${u.userName || 'Julia'}${u.userTitle ? ' · ' + u.userTitle : ''}*  
+${u.userWebsite ? `*${u.userWebsite}*` : ''}`;
+}
+
+function generateWordGuide(s, u) {
+  const [bg, text, accent, muted] = s.colors;
+  return `══════════════════════════════════════
+  Word 文件設計規格 — ${u.userName || 'Julia'} · ${s.name}
+══════════════════════════════════════
+
+【色彩系統】
+  主背景色：${bg}
+  主文字色：${text}
+  強調色  ：${accent}
+  次要色  ：${muted}
+
+【字體規格】
+  標題字體：標楷體 或 Times New Roman（粗體）
+  內文字體：微軟正黑體 或 Calibri（常規）
+  英文標題：Georgia Bold / Playfair Display
+
+【段落樣式設定】
+  H1（標題1）：24pt，粗體，顏色 ${text}，段後間距 12pt
+  H2（標題2）：16pt，粗體，顏色 ${accent}，段後間距 8pt
+  H3（標題3）：13pt，粗體，顏色 ${text}
+  內文：11pt，1.5 倍行距，顏色 ${text}
+  引用區塊：11pt，斜體，左側框線（顏色 ${accent}），縮排 1cm
+
+【版型設定】
+  頁面邊距：上下 2.5cm，左右 3cm
+  頁首：左側品牌名「${u.userName || 'Julia'}」，右側頁碼
+  頁尾：${u.userEmail || '聯絡信箱'} · ${u.userWebsite || '網站網址'}
+
+【重複元素規則】
+  • 每個大章節標題上方加一條 ${accent} 色橫線（寬度：頁面全寬，高度：2pt）
+  • 重點引用方塊：左側框線色 ${accent}，背景色淺化版本
+  • 表格標題列背景：${accent}，文字色白色
+  • Emoji 使用：${u.emojiRule === 'always' ? '每個標題都加' : u.emojiRule === 'never' ? '不使用' : '只在重點處點綴'}`;
+}
+
+function generatePPTGuide(s, u) {
+  const [bg, text, accent, muted] = s.colors;
+  return `══════════════════════════════════════
+  PowerPoint 設計規格 — ${u.userName || 'Julia'} · ${s.name}
+══════════════════════════════════════
+
+【投影片尺寸】
+  寬螢幕 16:9，1920×1080px
+
+【主題色彩】
+  背景色    ：${bg}
+  主文字    ：${text}
+  強調 / 重點：${accent}
+  次要說明  ：${muted}
+
+【字體系統】
+  大標題    ：44-48pt，粗體（Playfair Display / 標楷體）
+  章節標題  ：28-32pt，粗體
+  內文 / 條列：18-20pt，常規
+  補充說明  ：14pt，${muted} 色
+
+【版型規則】
+  封面頁：左對齊，品牌名上方加 ${accent} 色橫線
+  內容頁：左側 1/3 為標題區（背景 ${accent}），右側 2/3 為內容
+  數據頁：大數字 64pt ${accent} 色，說明 16pt ${muted} 色
+  結尾頁：居中，${u.userName || 'Julia'} + 聯絡資訊
+
+【動畫建議】
+  進場：Fade In（淡入），時間 0.4s
+  段落延遲：每行遞增 0.1s（避免同時出現）
+  禁用：旋轉、彈跳等誇張動畫
+
+【每頁固定元素】
+  左下角：${u.userName || 'Julia'} · ${new Date().getFullYear()}
+  右下角：頁碼（數字形式）
+  頁首：細線（顏色 ${accent}，高度 3px）
+
+【Emoji 使用】
+  ${u.emojiRule === 'always' ? '每個項目標題前加對應 Emoji' : u.emojiRule === 'never' ? '不使用 Emoji，保持純文字專業感' : '僅在封面或重點強調頁面使用 Emoji'}`;
+}
+
+// ════════════════════════════════════════════
+// IMAGE UPLOAD & AI ANALYSIS (multi-image)
+// ════════════════════════════════════════════
+let generatedStyle = null;
+let uploadedImages = []; // [{src, type, name}]
+
+function handleFileSelect(e) {
+  const files = Array.from(e.target.files);
+  addFiles(files);
+  e.target.value = ''; // allow re-selecting same files
+}
+
+function addFiles(files) {
+  const remaining = 5 - uploadedImages.length;
+  const toAdd = files.slice(0, remaining);
+  toAdd.forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedImages.push({ src: ev.target.result, type: file.type, name: file.name });
+      renderThumbnails();
+    };
+    reader.readAsDataURL(file);
+  });
+  if (files.length > remaining) showToast(`⚠️ 最多 5 張，已略過多餘圖片`);
+}
+
+function renderThumbnails() {
+  const zone = document.getElementById('upload-zone');
+  const previewsEl = document.getElementById('upload-previews');
+  const metaEl = document.getElementById('upload-meta');
+  const countEl = document.getElementById('upload-count');
+  const titleEl = document.getElementById('upload-title');
+  const descEl = document.getElementById('upload-desc');
+  const iconEl = document.getElementById('upload-icon');
+
+  if (uploadedImages.length === 0) {
+    previewsEl.style.display = 'none';
+    metaEl.style.display = 'none';
+    iconEl.style.display = '';
+    titleEl.style.display = '';
+    descEl.style.display = '';
+    zone.onclick = () => document.getElementById('file-input').click();
+    return;
+  }
+
+  // Hide default prompt, show thumbnails
+  iconEl.style.display = 'none';
+  titleEl.style.display = 'none';
+  descEl.style.display = 'none';
+  zone.onclick = null;
+
+  previewsEl.style.display = 'flex';
+  metaEl.style.display = 'flex';
+  countEl.textContent = `已選 ${uploadedImages.length} / 5 張`;
+
+  previewsEl.innerHTML = uploadedImages.map((img, i) => `
+    <div class="thumb-wrap">
+      <img src="${img.src}" alt="img${i}">
+      <div class="thumb-remove" data-idx="${i}">✕</div>
+      <div class="thumb-label">${i+1}</div>
+    </div>`).join('') +
+    (uploadedImages.length < 5 ? `
+    <div class="thumb-add" onclick="document.getElementById('file-input').click()">
+      <span style="font-size:20px;">＋</span>
+      <span>新增</span>
+    </div>` : '');
+
+  previewsEl.querySelectorAll('.thumb-remove').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      uploadedImages.splice(parseInt(btn.dataset.idx), 1);
+      renderThumbnails();
+    });
+  });
+}
+
+// Drag & drop
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag-over');
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  if (files.length) addFiles(files);
+});
+
+async function analyzeImages() {
+  if (uploadedImages.length === 0) { showToast('請先上傳圖片'); return; }
+
+  const box = document.getElementById('analyzing-box');
+  const status = document.getElementById('analyzing-status');
+  const bar = document.getElementById('analyze-bar');
+  const resultBox = document.getElementById('result-box');
+  resultBox.classList.remove('show');
+  box.classList.add('show');
+  document.getElementById('upload-meta').style.display = 'none';
+
+  const steps = [
+    '讀取所有圖片內容...',
+    '萃取各圖的主要色彩...',
+    '比對排版結構差異...',
+    '分析標題與內文字型層次...',
+    '綜合所有圖片，融合設計語言...',
+    '產生統一風格規格...'
+  ];
+  let si = 0;
+  const interval = setInterval(() => {
+    if (si < steps.length) {
+      status.textContent = steps[si++];
+      bar.style.width = `${Math.round((si / steps.length) * 85)}%`;
+    }
+  }, 900);
+
+  try {
+    // Build multi-image content array for API
+    const contentArr = uploadedImages.map((img, i) => ({
+      type: 'image',
+      source: { type: 'base64', media_type: img.type || 'image/jpeg', data: img.src.split(',')[1] }
+    }));
+
+    const prompt = `You are a professional design system analyst. I'm providing ${uploadedImages.length} reference image(s) that together represent a desired design style. These images may show different aspects: overall layout, title areas, body text sections, or color usage examples.
+
+Analyze ALL images holistically and synthesize a unified design style specification that captures the common visual language across all of them.
+
+Return ONLY a valid JSON object (no markdown, no backticks, no explanation) with exactly this structure:
+{
+  "name": "風格名稱（3-6個中文字，概括整體氣質）",
+  "desc": "風格描述（25-45個中文字，說明視覺特色與適合用途）",
+  "mood": "整體氛圍（如：溫暖親切、簡潔專業、活潑創意、優雅精緻）",
+  "colors": ["#hex_bg","#hex_text","#hex_accent","#hex_muted"],
+  "colorNames": ["背景","主文字","強調色","次要色"],
+  "bgColor": "#hex",
+  "textColor": "#hex",
+  "accentColor": "#hex",
+  "mutedColor": "#hex",
+  "fontStyle": "字體風格建議（serif/sans-serif/mixed，及氣質描述）",
+  "layoutNote": "版型特色（如：寬鬆留白、緊湊資訊、卡片式）"
+}
+
+Focus on: the dominant background tone, the primary text/heading color, the most prominent accent/brand color, and a secondary muted color for subtitles or captions. Make name and desc in Traditional Chinese.`;
+
+    contentArr.push({ type: 'text', text: prompt });
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: contentArr }]
+      })
+    });
+
+    clearInterval(interval);
+    bar.style.width = '100%';
+
+    const data = await response.json();
+    const rawText = data.content.map(c => c.text || '').join('');
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const spec = JSON.parse(clean);
+
+    generatedStyle = {
+      id: 'custom_' + Date.now(),
+      name: spec.name || '自訂風格',
+      desc: spec.desc || '從圖片分析產生的設計風格',
+      colors: spec.colors || [spec.bgColor, spec.textColor, spec.accentColor, spec.mutedColor],
+      colorNames: spec.colorNames || ['背景','文字','強調','次要'],
+      builtin: false,
+      previewHtml: generatePreviewHtml(spec)
+    };
+
+    box.classList.remove('show');
+    showResult(generatedStyle, spec);
+
+  } catch(err) {
+    clearInterval(interval);
+    box.classList.remove('show');
+    document.getElementById('upload-meta').style.display = 'flex';
+    bar.style.width = '0%';
+    showToast('❌ 分析失敗，請重試');
+    console.error(err);
+  }
+}
+
+function generatePreviewHtml(spec) {
+  const bg = spec.bgColor || spec.colors?.[0] || '#fff';
+  const text = spec.textColor || spec.colors?.[1] || '#000';
+  const accent = spec.accentColor || spec.colors?.[2] || '#333';
+  const muted = spec.mutedColor || spec.colors?.[3] || '#888';
+  return `
+    <div style="background:${bg};padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;font-family:sans-serif;">
+      <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${accent};">${spec.mood || 'STYLE'}</div>
+      <div style="height:2px;background:${accent};width:40px;"></div>
+      <div style="font-size:17px;font-weight:700;color:${text};line-height:1.25;">${spec.name}</div>
+      <div style="font-size:12px;color:${muted};line-height:1.6;">${spec.desc}</div>
+      <div style="display:flex;gap:6px;margin-top:2px;">
+        ${(spec.colors||[bg,text,accent,muted]).map(c=>`<div style="width:14px;height:14px;border-radius:50%;background:${c};border:1px solid rgba(0,0,0,0.1);"></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function showResult(style, spec) {
+  const resultBox = document.getElementById('result-box');
+  const previewArea = document.getElementById('result-preview');
+  const accent = spec.accentColor || style.colors[2];
+
+  // Build thumbnail row from uploaded images
+  const thumbs = uploadedImages.map(img =>
+    `<img src="${img.src}" style="width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">`
+  ).join('');
+
+  previewArea.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;">
+      <div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">參考圖片（${uploadedImages.length} 張）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${thumbs}</div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">產生的風格預覽</div>
+        <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);">${style.previewHtml}</div>
+        <div style="margin-top:12px;">
+          <div style="font-size:13px;font-weight:700;color:${accent};margin-bottom:4px;">${style.name}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${style.desc}</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">氛圍：${spec.mood || '—'}　　字型：${spec.fontStyle || '—'}</div>
+          <div style="display:flex;gap:6px;">
+            ${style.colors.map((c,i)=>`
+              <div style="text-align:center;">
+                <div style="width:28px;height:28px;border-radius:50%;background:${c};border:1px solid var(--border);margin:0 auto 3px;"></div>
+                <div style="font-size:9px;color:var(--muted);">${style.colorNames?.[i]||''}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  resultBox.classList.add('show');
+}
+
+function resetUpload() {
+  uploadedImages = [];
+  document.getElementById('analyzing-box').classList.remove('show');
+  document.getElementById('result-box').classList.remove('show');
+  document.getElementById('file-input').value = '';
+  generatedStyle = null;
+  renderThumbnails();
+  document.getElementById('analyze-bar').style.width = '0%';
+}
+
+function saveGeneratedStyle() {
+  if (!generatedStyle) return;
+  state.styles[generatedStyle.id] = generatedStyle;
+  saveState();
+  renderStylesGrid();
+  showToast(`✅「${generatedStyle.name}」已加入風格庫！`);
+  switchView('styles', document.querySelector('[data-view="styles"]'));
+}
+
+// ════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════
+function loadSettings() {
+  document.getElementById('s-name').value = state.userName || 'Julia';
+  document.getElementById('s-title').value = state.userTitle || '';
+  document.getElementById('s-email').value = state.userEmail || '';
+  document.getElementById('s-website').value = state.userWebsite || '';
+  document.getElementById('s-emoji').value = state.emojiRule || 'selective';
+  document.getElementById('s-sig-emoji').value = state.sigEmoji || '✍️';
+}
+
+function saveSettings() {
+  state.userName = document.getElementById('s-name').value;
+  state.userTitle = document.getElementById('s-title').value;
+  state.userEmail = document.getElementById('s-email').value;
+  state.userWebsite = document.getElementById('s-website').value;
+  state.emojiRule = document.getElementById('s-emoji').value;
+  state.sigEmoji = document.getElementById('s-sig-emoji').value;
+  saveState();
+  renderTemplate();
+  showToast('✅ 設定已儲存');
+}
+
+// ════════════════════════════════════════════
+// COPY
+// ════════════════════════════════════════════
+function copyTemplate() {
+  const code = document.getElementById('template-code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '已複製！'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '複製全部'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function switchView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'templates') renderTemplate();
+}
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+loadState();
+// show subtabs by default (email is default tab)
+document.getElementById('email-subtabs').style.display = 'flex';
+</script>
+</body>
+</html>
