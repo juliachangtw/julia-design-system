@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #0c0c0f;
   --surface: #16161a;
   --surface2: #1e1e24;
@@ -14,7 +14,7 @@
   --transition: 0.25s ease;
 }
 
-/* ?? THEME: Light ?? */
+/* ── THEME: Light ── */
 [data-theme="light"] {
   --bg: #f5f2ee;
   --surface: #ffffff;
@@ -27,7 +27,7 @@
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 
-/* ?? THEME: Warm Sepia ?? */
+/* ── THEME: Warm Sepia ── */
 [data-theme="sepia"] {
   --bg: #f2ead8;
   --surface: #faf5e8;
@@ -40,7 +40,7 @@
   --shadow: 0 2px 12px rgba(80, 40, 0, 0.15);
 }
 
-/* ?? THEME: Slate ?? */
+/* ── THEME: Slate ── */
 [data-theme="slate"] {
   --bg: #1e2433;
   --surface: #262e42;
@@ -53,7 +53,7 @@
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
-/* ?? THEME: Pure Light ?? */
+/* ── THEME: Pure Light ── */
 [data-theme="white"] {
   --bg: #ffffff;
   --surface: #fafafa;
@@ -79,14 +79,14 @@ body {
   min-height: 100vh;
 }
 
-/* ?? Layout ?? */
+/* ── Layout ── */
 .app {
   display: grid;
   grid-template-columns: 260px 1fr;
   min-height: 100vh;
 }
 
-/* ?? Sidebar ?? */
+/* ── Sidebar ── */
 .sidebar {
   background: var(--surface);
   border-right: 1px solid var(--border);
@@ -179,13 +179,13 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ?? Main ?? */
+/* ── Main ── */
 .main {
   padding: 36px 40px;
   overflow-y: auto;
 }
 
-/* ?? Views ?? */
+/* ── Views ── */
 .view {
   display: none;
 }
@@ -193,7 +193,7 @@ body {
   display: block;
 }
 
-/* ?? Page header ?? */
+/* ── Page header ── */
 .page-header {
   margin-bottom: 32px;
 }
@@ -209,7 +209,7 @@ body {
   line-height: 1.7;
 }
 
-/* ?? Style Cards Grid ?? */
+/* ── Style Cards Grid ── */
 .styles-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -322,7 +322,7 @@ body {
   background: rgba(231, 76, 60, 0.1);
 }
 
-/* ?? Upload Section ?? */
+/* ── Upload Section ── */
 .upload-zone {
   border: 2px dashed var(--border);
   border-radius: 16px;
@@ -427,7 +427,7 @@ body {
   overflow: hidden;
 }
 
-/* ?? Template Generator ?? */
+/* ── Template Generator ── */
 .format-tabs {
   display: flex;
   gap: 8px;
@@ -501,11 +501,11 @@ body {
   color: #c8d0d8;
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 900px;
+  max-height: 480px;
   overflow-y: auto;
 }
 
-/* ?? Preview pane ?? */
+/* ── Preview pane ── */
 .preview-frame {
   background: #fff;
   border-radius: 12px;
@@ -523,7 +523,7 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-/* ?? Settings ?? */
+/* ── Settings ── */
 .settings-section {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -598,7 +598,7 @@ body {
   background: #a93226;
 }
 
-/* ?? Toast ?? */
+/* ── Toast ── */
 .toast {
   position: fixed;
   bottom: 28px;
@@ -620,7 +620,7 @@ body {
   transform: translateY(0);
 }
 
-/* ?? Scrollbar ?? */
+/* ── Scrollbar ── */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -632,7 +632,7 @@ body {
   border-radius: 3px;
 }
 
-/* ?? Responsive ?? */
+/* ── Responsive ── */
 @media (max-width: 768px) {
   .app {
     grid-template-columns: 1fr;
@@ -646,7 +646,7 @@ body {
   }
 }
 
-/* ?? Theme Toggle ?? */
+/* ── Theme Toggle ── */
 .theme-toggle-bar {
   display: flex;
   align-items: center;
@@ -702,7 +702,7 @@ body {
   border: 2px solid #e0e0e0;
 }
 
-/* ?? Upload thumbnails ?? */
+/* ── Upload thumbnails ── */
 .thumb-wrap {
   position: relative;
   width: 90px;
@@ -793,7 +793,7 @@ body {
   color: var(--text);
 }
 
-/* ?? Mode Switcher ?? */
+/* ── Mode Switcher ── */
 .mode-switcher {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -836,7 +836,7 @@ body {
   line-height: 1.6;
 }
 
-/* ?? Step cards ?? */
+/* ── Step cards ── */
 .mode-c-steps {
   display: flex;
   flex-direction: column;

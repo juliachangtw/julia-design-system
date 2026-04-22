@@ -1,6 +1,6 @@
-﻿// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 // STATE
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 const STORAGE_KEY = "julia_ds_v2";
 let state = {
   activeStyleId: "editorial",
@@ -9,16 +9,16 @@ let state = {
   userEmail: "",
   userWebsite: "",
   emojiRule: "selective",
-  sigEmoji: "??",
+  sigEmoji: "✍️",
   theme: "dark",
   apiKey: "",
   styles: {},
 };
 let currentEmailSub = "general";
 
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 // THEME
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 function setTheme(t, el) {
   document.documentElement.setAttribute(
     "data-theme",
@@ -44,34 +44,34 @@ function applyTheme(t) {
   });
 }
 
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 // BUILT-IN STYLES
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 const BUILTIN_STYLES = {
   editorial: {
     id: "editorial",
-    name: "??蝺刻摩憸?,
-    desc: "蝐喟摨?摮?蝝暺韌嚗?釭??楛摨行?蝡霅??餃??晞?,
+    name: "雜誌編輯風",
+    desc: "米白底黑字，紅色點綴，報刊質感。適合深度文章、知識型電子報。",
     colors: ["#f9f5ee", "#1a1a1a", "#c0392b", "#888888"],
-    colorNames: ["?", "??", "撘瑁矽", "甈∟?"],
+    colorNames: ["背景", "文字", "強調", "次要"],
     builtin: true,
     previewHtml: `
 <div style="background:#f9f5ee;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-family:'Playfair Display',serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;">
     <div style="font-size:17px;font-weight:900;color:#1a1a1a;letter-spacing:-0.5px;">THE DIGEST</div>
-    <div style="font-size:9px;color:#888;letter-spacing:2px;">2026 繚 Julia</div>
+    <div style="font-size:9px;color:#888;letter-spacing:2px;">2026 · Julia</div>
   </div>
   <div style="height:2px;background:#1a1a1a;"></div>
-  <div style="font-size:16px;font-weight:700;color:#1a1a1a;line-height:1.25;">瘛勗漲閫撖??澆??釣??br>鈭身閮隅??/div>
-  <div style="font-size:11px;color:#555;border-left:3px solid #c0392b;padding-left:9px;">蝎暸?批捆嚗??梢?雿?靽∠拳??/div>
+  <div style="font-size:16px;font-weight:700;color:#1a1a1a;line-height:1.25;">深度觀察：值得關注的<br>五個設計趨勢</div>
+  <div style="font-size:11px;color:#555;border-left:3px solid #c0392b;padding-left:9px;">精選內容，每週送達你的信箱。</div>
 </div>`,
   },
   corporate: {
     id: "corporate",
-    name: "隡平蝪⊥?憸?,
-    desc: "瘛梯??賢?嚗??啣惜蝝?撠平?臭縑???璆剖?2B 皞?,
+    name: "企業簡潔風",
+    desc: "深藍白底，清晰層級，專業可信。適合企業報告、B2B 溝通。",
     colors: ["#ffffff", "#1e3a8a", "#2563eb", "#64748b"],
-    colorNames: ["?", "瘛梯?", "銝餉", "甈∟?"],
+    colorNames: ["背景", "深藍", "主色", "次要"],
     builtin: true,
     previewHtml: `
 <div style="background:#fff;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;font-family:sans-serif;">
@@ -79,37 +79,37 @@ const BUILTIN_STYLES = {
     <div style="width:24px;height:24px;background:#1e3a8a;border-radius:5px;"></div>
     <span style="font-size:13px;font-weight:700;color:#1e3a8a;">Julia Brand</span>
   </div>
-  <div style="font-size:16px;font-weight:700;color:#111;">摮?漲璆剔蜀?勗???</div>
+  <div style="font-size:16px;font-weight:700;color:#111;">季度業績報告摘要</div>
   <div style="height:2px;background:#2563eb;width:36px;"></div>
-  <div style="font-size:11px;color:#555;line-height:1.6;">?砍迤璆剔蜀頞?格? 12%嚗蜓閬??賭??芯?憭芸??湔撅?/div>
-  <div style="background:#2563eb;color:#fff;padding:5px 14px;border-radius:4px;font-size:10px;font-weight:600;width:fit-content;">?亦?摰?勗? ??/div>
+  <div style="font-size:11px;color:#555;line-height:1.6;">本季業績超出目標 12%，主要動能來自亞太市場擴展。</div>
+  <div style="background:#2563eb;color:#fff;padding:5px 14px;border-radius:4px;font-size:10px;font-weight:600;width:fit-content;">查看完整報告 →</div>
 </div>`,
   },
   warm: {
     id: "warm",
-    name: "瘣餅??憸?,
-    desc: "璈蝟餅?掖?踝?瘣餃?撣嗆澈摨艾???摮???瑟撱??,
+    name: "活潑暖色風",
+    desc: "橘色系搭配米白，活力帶溫度。適合品牌電子報、行銷推廣。",
     colors: ["#fff7ed", "#431407", "#ea580c", "#fed7aa"],
-    colorNames: ["?", "瘛梯", "銝餅?", "瘛箸?"],
+    colorNames: ["背景", "深色", "主橘", "淺橘"],
     builtin: true,
     previewHtml: `
 <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;">
-  <div style="background:#ea580c;color:#fff;font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;width:fit-content;">? ?祇梁移??/div>
-  <div style="font-size:16px;font-weight:700;color:#431407;font-family:'Playfair Display',serif;">??皞怠漲????撽?/div>
+  <div style="background:#ea580c;color:#fff;font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;width:fit-content;">🔥 本週精選</div>
+  <div style="font-size:16px;font-weight:700;color:#431407;font-family:'Playfair Display',serif;">打造有溫度的品牌體驗</div>
   <div style="display:flex;gap:8px;">
     <div style="background:#fff;border-radius:7px;padding:7px 10px;flex:1;text-align:center;">
-      <div style="font-size:15px;">?</div>
-      <div style="font-size:9px;color:#9a3412;font-weight:600;">????/div>
+      <div style="font-size:15px;">🎯</div>
+      <div style="font-size:9px;color:#9a3412;font-weight:600;">達成率</div>
       <div style="font-size:13px;font-weight:700;color:#431407;">94%</div>
     </div>
     <div style="background:#fff;border-radius:7px;padding:7px 10px;flex:1;text-align:center;">
-      <div style="font-size:15px;">潃?/div>
-      <div style="font-size:9px;color:#9a3412;font-weight:600;">閰?</div>
+      <div style="font-size:15px;">⭐</div>
+      <div style="font-size:9px;color:#9a3412;font-weight:600;">評分</div>
       <div style="font-size:13px;font-weight:700;color:#431407;">4.8</div>
     </div>
     <div style="background:#fff;border-radius:7px;padding:7px 10px;flex:1;text-align:center;">
-      <div style="font-size:15px;">??</div>
-      <div style="font-size:9px;color:#9a3412;font-weight:600;">?</div>
+      <div style="font-size:15px;">🚀</div>
+      <div style="font-size:9px;color:#9a3412;font-weight:600;">成長</div>
       <div style="font-size:13px;font-weight:700;color:#431407;">+32%</div>
     </div>
   </div>
@@ -117,69 +117,69 @@ const BUILTIN_STYLES = {
   },
   luxury: {
     id: "luxury",
-    name: "擃垢憟Ｚ憸?,
-    desc: "暺??嚗?蝝唳???瘝帘鞎湔除??移??蝡舀???,
+    name: "高端奢華風",
+    desc: "黑金配色，纖細排版，沉穩貴氣。適合精品、高端服務。",
     colors: ["#0a0a0a", "#f5f0e8", "#d4af37", "#2a2a2a"],
-    colorNames: ["?", "??", "?", "??"],
+    colorNames: ["背景", "文字", "金色", "邊框"],
     builtin: true,
     previewHtml: `
 <div style="background:#0a0a0a;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;">
   <div style="width:60px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
   <div style="font-size:9px;letter-spacing:5px;text-transform:uppercase;color:#d4af37;">Exclusive</div>
-  <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#f5f0e8;letter-spacing:1px;line-height:1.2;">?渲銋<br>?∪瘥</div>
+  <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#f5f0e8;letter-spacing:1px;line-height:1.2;">致臻之選<br>無可比擬</div>
   <div style="width:60px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
 </div>`,
   },
   tech: {
     id: "tech",
-    name: "蝘??豢?憸?,
-    desc: "瘛勗????Ｗ?嚗??閬箏??撥?????Ｗ??I ????,
+    name: "科技數據風",
+    desc: "深底藍綠螢光，數據視覺化感強。適合科技產品、AI 服務。",
     colors: ["#020b14", "#e0f7ff", "#00d4ff", "#0066ff"],
-    colorNames: ["?", "??", "??", "瘛梯?"],
+    colorNames: ["背景", "文字", "青藍", "深藍"],
     builtin: true,
     previewHtml: `
 <div style="background:#020b14;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative;overflow:hidden;">
   <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,0.05)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.05)1px,transparent 1px);background-size:22px 22px;"></div>
   <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#00d4ff;letter-spacing:2px;position:relative;">SYSTEM REPORT</div>
-  <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#e0f7ff;position:relative;">AI <span style="color:#00d4ff;">撽?</span>???勗?</div>
+  <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#e0f7ff;position:relative;">AI <span style="color:#00d4ff;">驅動</span>分析報告</div>
   <div style="display:flex;gap:10px;position:relative;">
     <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:5px;padding:5px 10px;">
       <div style="font-family:monospace;font-size:14px;color:#00d4ff;font-weight:700;">98.2%</div>
-      <div style="font-size:8px;color:#4a8fa0;">皞Ⅱ??/div>
+      <div style="font-size:8px;color:#4a8fa0;">準確率</div>
     </div>
     <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:5px;padding:5px 10px;">
       <div style="font-family:monospace;font-size:14px;color:#00d4ff;font-weight:700;">2.4M</div>
-      <div style="font-size:8px;color:#4a8fa0;">蝑</div>
+      <div style="font-size:8px;color:#4a8fa0;">筆數</div>
     </div>
   </div>
 </div>`,
   },
   pastel: {
     id: "pastel",
-    name: "??蝎蔗憸?,
-    desc: "蝝怎?蝬??脩頂嚗?瞏斤???皞急?瘞???犖???雿?,
+    name: "柔和粉彩風",
+    desc: "紫粉綠柔色系，圓潤版型，溫柔氛圍。適合個人品牌、創作者。",
     colors: ["#fdf4ff", "#1e1b4b", "#7c3aed", "#f0fdf4"],
-    colorNames: ["?", "瘛梯", "蝝怨", "蝬?"],
+    colorNames: ["背景", "深色", "紫色", "綠底"],
     builtin: true,
     previewHtml: `
 <div style="background:linear-gradient(135deg,#fdf4ff,#f0f4ff,#f0fdf4);padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px;">
   <div style="display:inline-flex;align-items:center;gap:5px;background:#ede9fe;border-radius:20px;padding:4px 12px;width:fit-content;">
     <div style="width:6px;height:6px;border-radius:50%;background:#7c3aed;"></div>
-    <span style="font-size:10px;color:#5b21b6;font-weight:600;">瘥梁移?豢??/span>
+    <span style="font-size:10px;color:#5b21b6;font-weight:600;">每週精選更新</span>
   </div>
-  <div style="font-size:16px;font-weight:700;color:#1e1b4b;line-height:1.3;">?冽頛??撘?br>?脣???鞈? ??/div>
+  <div style="font-size:16px;font-weight:700;color:#1e1b4b;line-height:1.3;">用更輕鬆的方式<br>獲取重要資訊 ✨</div>
   <div style="display:flex;gap:8px;">
-    <div style="background:#ede9fe;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">??</div>
-    <div style="background:#dcfce7;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">?</div>
-    <div style="background:#fce7f3;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">?</div>
+    <div style="background:#ede9fe;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">💜</div>
+    <div style="background:#dcfce7;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">🌱</div>
+    <div style="background:#fce7f3;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">🌸</div>
   </div>
 </div>`,
   },
 };
 
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 // STORAGE
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -210,7 +210,7 @@ function loadState() {
 }
 
 function saveState() {
-  // Only persist custom styles ??builtin are rebuilt from code every time
+  // Only persist custom styles — builtin are rebuilt from code every time
   const customStyles = {};
   Object.entries(state.styles).forEach(([k, v]) => {
     if (!v.builtin) customStyles[k] = v;
@@ -234,3 +234,4 @@ function saveState() {
   }
 }
 
+// ════════════════════════════════════════════

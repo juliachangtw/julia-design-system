@@ -1,6 +1,5 @@
-﻿// ????????????????????????????????????????????
 // IMAGE UPLOAD & AI ANALYSIS (multi-image)
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 let generatedStyle = null;
 let uploadedImages = []; // [{src, type, name}]
 
@@ -26,7 +25,7 @@ function addFiles(files) {
     };
     reader.readAsDataURL(file);
   });
-  if (files.length > remaining) showToast(`?? ?憭?5 撘蛛?撌脩??擗??);
+  if (files.length > remaining) showToast(`⚠️ 最多 5 張，已略過多餘圖片`);
 }
 
 function renderThumbnails() {
@@ -56,7 +55,7 @@ function renderThumbnails() {
 
   previewsEl.style.display = "flex";
   metaEl.style.display = "flex";
-  countEl.textContent = `撌脤 ${uploadedImages.length} / 5 撘琛;
+  countEl.textContent = `已選 ${uploadedImages.length} / 5 張`;
 
   previewsEl.innerHTML =
     uploadedImages
@@ -64,7 +63,7 @@ function renderThumbnails() {
         (img, i) => `
     <div class="thumb-wrap">
 <img src="${img.src}" alt="img${i}">
-<div class="thumb-remove" data-idx="${i}">??/div>
+<div class="thumb-remove" data-idx="${i}">✕</div>
 <div class="thumb-label">${i + 1}</div>
     </div>`,
       )
@@ -72,8 +71,8 @@ function renderThumbnails() {
     (uploadedImages.length < 5
       ? `
     <div class="thumb-add" onclick="document.getElementById('file-input').click()">
-<span style="font-size:20px;">嚗?/span>
-<span>?啣?</span>
+<span style="font-size:20px;">＋</span>
+<span>新增</span>
     </div>`
       : "");
 
@@ -106,7 +105,7 @@ zone.addEventListener("drop", (e) => {
 
 async function analyzeImages() {
   if (uploadedImages.length === 0) {
-    showToast("隢?銝??");
+    showToast("請先上傳圖片");
     return;
   }
 
@@ -119,12 +118,12 @@ async function analyzeImages() {
   document.getElementById("upload-meta").style.display = "none";
 
   const steps = [
-    "霈?????摰?..",
-    "?????蜓閬敶?..",
-    "瘥???蝯?撌桃...",
-    "??璅?????惜甈?..",
-    "蝬????????閮剛?隤?...",
-    "?Ｙ?蝯曹?憸冽閬...",
+    "讀取所有圖片內容...",
+    "萃取各圖的主要色彩...",
+    "比對排版結構差異...",
+    "分析標題與內文字型層次...",
+    "綜合所有圖片，融合設計語言...",
+    "產生統一風格規格...",
   ];
   let si = 0;
   const interval = setInterval(() => {
@@ -151,31 +150,31 @@ Analyze ALL images holistically and synthesize a unified design style specificat
 
 Return ONLY a valid JSON object (no markdown, no backticks, no explanation) with exactly this structure:
 {
-  "name": "憸冽?迂嚗?-6?葉??嚗??祆擃除鞈迎?",
-  "desc": "憸冽?膩嚗?5-45?葉??嚗牧??閬箇?脰??拙??券?",
-  "mood": "?湧?瘞?嚗?嚗澈?扛?陛瞏?璆准暑瞏??移蝺鳴?",
+  "name": "風格名稱（3-6個中文字，概括整體氣質）",
+  "desc": "風格描述（25-45個中文字，說明視覺特色與適合用途）",
+  "mood": "整體氛圍（如：溫暖親切、簡潔專業、活潑創意、優雅精緻）",
   "colors": ["#hex_bg","#hex_text","#hex_accent","#hex_muted"],
-  "colorNames": ["?","銝餅?摮?,"撘瑁矽??,"甈∟???],
+  "colorNames": ["背景","主文字","強調色","次要色"],
   "bgColor": "#hex",
   "textColor": "#hex",
   "accentColor": "#hex",
   "mutedColor": "#hex",
-  "fontStyle": "摮?憸冽撱箄降嚗erif/sans-serif/mixed嚗?瘞?釭?膩嚗?,
-  "layoutNote": "???寡嚗?嚗祝擛??賬?皝?閮??嚗?
+  "fontStyle": "字體風格建議（serif/sans-serif/mixed，及氣質描述）",
+  "layoutNote": "版型特色（如：寬鬆留白、緊湊資訊、卡片式）"
 }
 
 Focus on: the dominant background tone, the primary text/heading color, the most prominent accent/brand color, and a secondary muted color for subtitles or captions. Make name and desc in Traditional Chinese.`;
 
     contentArr.push({ type: "text", text: prompt });
 
-    // Get API key ??from state (user entered) or env (Claude Artifacts context)
+    // Get API key — from state (user entered) or env (Claude Artifacts context)
     const apiKey = state.apiKey || "";
     if (!apiKey) {
       clearInterval(interval);
       box.classList.remove("show");
       document.getElementById("upload-meta").style.display = "flex";
       bar.style.width = "0%";
-      showToast("?? 隢??啜犖閮剖??‵??Anthropic API Key");
+      showToast("⚠️ 請先到「個人設定」填入 Anthropic API Key");
       switchView(
         "settings",
         document.querySelector('[data-view="settings"]'),
@@ -211,15 +210,15 @@ Focus on: the dominant background tone, the primary text/heading color, the most
 
     generatedStyle = {
       id: "custom_" + Date.now(),
-      name: spec.name || "?芾?憸冽",
-      desc: spec.desc || "敺??????閮剛?憸冽",
+      name: spec.name || "自訂風格",
+      desc: spec.desc || "從圖片分析產生的設計風格",
       colors: spec.colors || [
         spec.bgColor,
         spec.textColor,
         spec.accentColor,
         spec.mutedColor,
       ],
-      colorNames: spec.colorNames || ["?", "??", "撘瑁矽", "甈∟?"],
+      colorNames: spec.colorNames || ["背景", "文字", "強調", "次要"],
       builtin: false,
       previewHtml: generatePreviewHtml(spec),
     };
@@ -231,7 +230,7 @@ Focus on: the dominant background tone, the primary text/heading color, the most
     box.classList.remove("show");
     document.getElementById("upload-meta").style.display = "flex";
     bar.style.width = "0%";
-    showToast("????憭望?嚗??岫");
+    showToast("❌ 分析失敗，請重試");
     console.error(err);
   }
 }
@@ -269,16 +268,16 @@ function showResult(style, spec) {
   previewArea.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;">
 <div>
-  <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">????${uploadedImages.length} 撘蛛?</div>
+  <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">參考圖片（${uploadedImages.length} 張）</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;">${thumbs}</div>
 </div>
 <div>
-  <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">?Ｙ??◢?潮?閬?/div>
+  <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">產生的風格預覽</div>
   <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);">${style.previewHtml}</div>
   <div style="margin-top:12px;">
     <div style="font-size:13px;font-weight:700;color:${accent};margin-bottom:4px;">${style.name}</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${style.desc}</div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">瘞?嚗?{spec.mood || "??}??摮?嚗?{spec.fontStyle || "??}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">氛圍：${spec.mood || "—"}　　字型：${spec.fontStyle || "—"}</div>
     <div style="display:flex;gap:6px;">
       ${style.colors
         .map(
@@ -311,7 +310,8 @@ function saveGeneratedStyle() {
   state.styles[generatedStyle.id] = generatedStyle;
   saveState();
   renderStylesGrid();
-  showToast(`??{generatedStyle.name}?歇?憸冽摨恬?`);
+  showToast(`✅「${generatedStyle.name}」已加入風格庫！`);
   switchView("styles", document.querySelector('[data-view="styles"]'));
 }
 
+// ════════════════════════════════════════════

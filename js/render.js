@@ -1,6 +1,5 @@
-﻿// ????????????????????????????????????????????
 // RENDER
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 function renderAll() {
   renderSidebar();
   renderStylesGrid();
@@ -28,18 +27,18 @@ function renderStylesGrid() {
     .map(
       (s) => `
     <div class="style-card ${s.id === state.activeStyleId ? "active-card" : ""}" id="card-${s.id}">
-<div class="active-badge">雿輻銝?/div>
+<div class="active-badge">使用中</div>
 <div class="card-preview">${s.previewHtml || `<div style="height:160px;background:${s.colors[0]};display:flex;align-items:center;justify-content:center;color:${s.colors[1]};font-size:20px;font-weight:700;">${s.name}</div>`}</div>
 <div class="card-info">
   <div class="card-style-name" style="color:${s.colors[2] || s.colors[1]}">${s.name}</div>
   <div class="card-style-desc">${s.desc}</div>
   <div class="card-colors">
     ${s.colors.map((c, i) => `<div class="card-color" style="background:${c}" title="${s.colorNames?.[i] || c}"></div>`).join("")}
-    <span style="font-size:11px;color:var(--muted);margin-left:4px;">${(s.colorNames || []).join(" 繚 ")}</span>
+    <span style="font-size:11px;color:var(--muted);margin-left:4px;">${(s.colorNames || []).join(" · ")}</span>
   </div>
   <div class="card-actions">
-    <button class="btn-sm btn-primary card-use-btn" data-id="${s.id}">閮剔雿輻銝?/button>
-    ${!s.builtin ? `<button class="btn-sm btn-danger card-del-btn" data-id="${s.id}">?芷</button>` : ""}
+    <button class="btn-sm btn-primary card-use-btn" data-id="${s.id}">設為使用中</button>
+    ${!s.builtin ? `<button class="btn-sm btn-danger card-del-btn" data-id="${s.id}">刪除</button>` : ""}
   </div>
 </div>
     </div>`,
@@ -55,29 +54,29 @@ function renderStylesGrid() {
   });
 }
 
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 // STYLE ACTIONS
-// ????????????????????????????????????????????
+// ════════════════════════════════════════════
 function setActiveStyle(id) {
   state.activeStyleId = id;
   saveState();
   renderSidebar();
   renderStylesGrid();
   renderTemplate();
-  showToast(`??撌脣????{state.styles[id].name}?);
+  showToast(`✅ 已切換至「${state.styles[id].name}」`);
 }
 
 function deleteStyle(id) {
   const style = state.styles[id];
   if (!style) {
-    showToast("?? ?曆??唳迨憸冽");
+    showToast("⚠️ 找不到此風格");
     return;
   }
   if (style.builtin) {
-    showToast("?? ?批遣憸冽?⊥??芷");
+    showToast("⚠️ 內建風格無法刪除");
     return;
   }
-  if (!confirm("蝣箏?閬?扎? + style.name + "??嚗?)) return;
+  if (!confirm("確定要刪除「" + style.name + "」嗎？")) return;
   delete state.styles[id];
   if (state.activeStyleId === id) state.activeStyleId = "editorial";
   saveState();
@@ -91,6 +90,7 @@ function deleteStyle(id) {
     }
   }
   renderAll();
-  showToast("?? 撌脣?日◢??);
+  showToast("🗑 已刪除風格");
 }
 
+// ════════════════════════════════════════════

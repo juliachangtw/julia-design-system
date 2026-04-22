@@ -20,122 +20,122 @@
         </div>
 
         <div class="active-style-box" id="sidebar-active">
-          <div class="active-style-label">?獢??輯撒??踐僱</div>
-          <div class="active-style-name" id="sidebar-style-name">??/div>
+          <div class="active-style-label">目前使用風格</div>
+          <div class="active-style-name" id="sidebar-style-name">—</div>
           <div class="active-style-colors" id="sidebar-colors"></div>
         </div>
 
         <!-- Theme Toggle -->
         <div class="theme-toggle-bar">
-          <div class="theme-toggle-label">??魂?</div>
+          <div class="theme-toggle-label">背景</div>
           <div
             class="theme-btn active"
             data-t="dark"
             onclick="setTheme('dark', this)"
-            title="?０??
+            title="深色"
           >
-            ??
+            🌑
           </div>
           <div
             class="theme-btn"
             data-t="light"
             onclick="setTheme('light', this)"
-            title="????
+            title="淺色"
           >
-            ????
+            ☀️
           </div>
           <div
             class="theme-btn"
             data-t="sepia"
             onclick="setTheme('sepia', this)"
-            title="?謘暹?"
+            title="暖米"
           >
-            ??
+            📜
           </div>
           <div
             class="theme-btn"
             data-t="slate"
             onclick="setTheme('slate', this)"
-            title="???"
+            title="藍灰"
           >
-            ??
+            🌊
           </div>
           <div
             class="theme-btn"
             data-t="white"
             onclick="setTheme('white', this)"
-            title="??謒?
+            title="純白"
           >
-            瞍?
+            ⬜
           </div>
         </div>
 
-        <div class="sidebar-section">????/div>
+        <div class="sidebar-section">工具</div>
         <div
           class="nav-item active"
           data-view="styles"
           onclick="switchView('styles', this)"
         >
-          <span class="nav-icon">??</span> ?詨赯菜?
+          <span class="nav-icon">🗂</span> 風格庫
         </div>
         <div
           class="nav-item"
           data-view="upload"
           onclick="switchView('upload', this)"
         >
-          <span class="nav-icon">?謘?/span> ??蹌?謘??梁???詨赯?
+          <span class="nav-icon">🖼</span> 上傳圖片建立風格
         </div>
         <div
           class="nav-item"
           data-view="templates"
           onclick="switchView('templates', this)"
         >
-          <span class="nav-icon">??</span> ?豰?嚗???
+          <span class="nav-icon">📄</span> 模板產生器
         </div>
         <div
           class="nav-item"
           data-view="settings"
           onclick="switchView('settings', this)"
         >
-          <span class="nav-icon">?謕?</span> ????桀??
+          <span class="nav-icon">⚙️</span> 個人設定
         </div>
       </aside>
 
       <!-- Main Content -->
       <main class="main">
-        <!-- ???? View: Style Library ???? -->
+        <!-- ── View: Style Library ── -->
         <div class="view active" id="view-styles">
           <div class="page-header">
-            <div class="page-title">?詨赯菜?/div>
+            <div class="page-title">風格庫</div>
             <div class="page-desc">
-              ????遴??????西澈?殷???瞏??綜等???質澈?蝞???嗉???????謜?
+              管理你的所有設計風格，點擊「設為使用中」即可切換。
             </div>
           </div>
           <div class="styles-grid" id="styles-grid"></div>
         </div>
 
-        <!-- ???? View: Upload ???? -->
+        <!-- ── View: Upload ── -->
         <div class="view" id="view-upload">
           <div class="page-header">
-            <div class="page-title">?綜竣???拚?∴???/div>
+            <div class="page-title">從圖片建立風格</div>
             <div class="page-desc">
-              ??蹌?1?? ???????I ????????蹓???蹓???????????嚗??桀???詨赯??
+              上傳 1–5 張參考圖，AI 分析色彩、排版、字體層次，自動產生設計風格。
             </div>
           </div>
 
-          <!-- ???? Mode Switcher ???? -->
+          <!-- ── Mode Switcher ── -->
           <div class="mode-switcher" id="mode-switcher">
             <div
               class="mode-btn active"
               id="mode-btn-api"
               onclick="switchAnalyzeMode('api')"
             >
-              <div class="mode-icon">??/div>
+              <div class="mode-icon">⚡</div>
               <div class="mode-content">
-                <div class="mode-title">?鞈? A?垓謆?鈭???/div>
+                <div class="mode-title">選項 A：直接分析</div>
                 <div class="mode-desc">
-                  ? Anthropic API Key?謓剜?鈭???對?蹇???蹇???? API
-                  ????????? $0.01??.03???
+                  填入 Anthropic API Key，在工具內即時分析。需自備 API
+                  費用（每次約 $0.01–0.03）。
                 </div>
               </div>
             </div>
@@ -144,18 +144,18 @@
               id="mode-btn-claude"
               onclick="switchAnalyzeMode('claude')"
             >
-              <div class="mode-icon">???/div>
+              <div class="mode-icon">💬</div>
               <div class="mode-content">
-                <div class="mode-title">?鞈? C?奕蟡??Claude.ai</div>
+                <div class="mode-title">選項 C：貼回 Claude.ai</div>
                 <div class="mode-desc">
-                  ??? API Key?璆????∵?賹??瑞???蟡??Claude.ai
-                  ??摨????????????謚剔巨?豯??蹐叵o ?殉?謘??孕??
+                  不需 API Key，工具自動產生提示詞，貼回 Claude.ai
+                  對話讓我分析，再把結果貼回來。Pro 訂閱免費。
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- ???? Mode A: API ???? -->
+          <!-- ── Mode A: API ── -->
           <div id="mode-a-section">
             <!-- API Key quick check -->
             <div
@@ -185,12 +185,12 @@
                 multiple
                 onchange="handleFileSelect(event)"
               />
-              <div class="upload-icon" id="upload-icon">?謘?/div>
+              <div class="upload-icon" id="upload-icon">🖼</div>
               <div class="upload-title" id="upload-title">
-                ?謘踐??謘???株縐???綜等??鞊?
+                拖曳圖片至此，或點擊選擇
               </div>
               <div class="upload-desc" id="upload-desc">
-                ??? JPG?蹍G?蹍bP???馬??????5 ??br />?梁???謍梱????嚗肅蹓??選??蹓鳴??岑蹓橘?嗆?蹓賣?倦
+                支援 JPG、PNG、WebP　｜　最多 5 張<br />建議：整體版面、標題區、內文、色彩、細節
               </div>
               <div
                 id="upload-previews"
@@ -222,7 +222,7 @@
                 onclick="resetUpload()"
                 style="padding: 4px 12px; font-size: 11px"
               >
-                ???謒?
+                ✕ 清除
               </button>
               <button
                 class="btn-sm btn-primary"
@@ -230,13 +230,13 @@
                 onclick="analyzeImages()"
                 style="padding: 5px 16px; font-size: 12px"
               >
-                ?? ??????
+                🤖 開始分析
               </button>
             </div>
 
             <div class="analyzing-box" id="analyzing-box">
               <div class="analyzing-title">
-                ?? AI ?秋高??????
+                🤖 AI 綜合分析中
                 <div class="dot-anim">
                   <span></span><span></span><span></span>
                 </div>
@@ -245,7 +245,7 @@
                 id="analyzing-status"
                 style="font-size: 13px; color: var(--muted)"
               >
-                ??謓剝???謘??????..
+                正在讀取所有圖片...
               </div>
               <div
                 id="analyze-progress"
@@ -274,7 +274,7 @@
               <div
                 style="font-size: 16px; font-weight: 700; margin-bottom: 16px"
               >
-                ??????堆? ?????瞏???
+                ✨ 分析完成 — 新風格預覽
               </div>
               <div class="result-preview-area" id="result-preview"></div>
               <div style="display: flex; gap: 10px; margin-top: 16px">
@@ -282,24 +282,24 @@
                   class="btn-sm btn-primary"
                   onclick="saveGeneratedStyle()"
                 >
-                  ???蹎?詨赯菜?
+                  ✚ 加入風格庫
                 </button>
                 <button class="btn-sm btn-secondary" onclick="resetUpload()">
-                  ?????蹌?
+                  重新上傳
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- ???? Mode C: Claude.ai ???? -->
+          <!-- ── Mode C: Claude.ai ── -->
           <div id="mode-c-section" style="display: none">
             <div class="mode-c-steps">
               <div class="step-card">
                 <div class="step-num">1</div>
                 <div class="step-body">
-                  <div class="step-title">??蹌阡蹎???蜃????/div>
+                  <div class="step-title">上傳你的參考圖片</div>
                   <div class="step-desc">
-                    ?閰冽?謘??綽???????賂??∵?賹?????瑞??
+                    選好圖片後，工具會自動產生分析提示詞
                   </div>
                   <div
                     class="upload-zone"
@@ -314,12 +314,12 @@
                       multiple
                       onchange="handleFileSelectC(event)"
                     />
-                    <div id="upload-icon-c" style="font-size: 28px">?謘?/div>
+                    <div id="upload-icon-c" style="font-size: 28px">🖼</div>
                     <div
                       id="upload-title-c"
                       style="font-size: 14px; font-weight: 600; margin-top: 6px"
                     >
-                      ?綜等??謘??????
+                      點擊或拖曳圖片
                     </div>
                     <div
                       id="upload-previews-c"
@@ -350,7 +350,7 @@
                       onclick="resetUploadC()"
                       style="padding: 3px 10px; font-size: 11px"
                     >
-                      ???謒?
+                      ✕ 清除
                     </button>
                   </div>
                 </div>
@@ -363,10 +363,10 @@
               >
                 <div class="step-num">2</div>
                 <div class="step-body">
-                  <div class="step-title">?湛????堊筑?????Claude.ai</div>
+                  <div class="step-title">複製提示詞，貼到 Claude.ai</div>
                   <div class="step-desc">
-                    ????撖??瑞??????謘??方????郭?????Claude.ai
-                    ????唳╡???蹌?閰??謘??正蟡券????瑞??
+                    把下方提示詞（含圖片說明）複製後，開啟 Claude.ai
+                    新對話，上傳相同圖片並貼上提示詞
                   </div>
                   <div
                     id="claude-prompt-box"
@@ -394,7 +394,7 @@
                       style="margin-top: 10px"
                       id="copy-prompt-btn"
                     >
-                      ?? ?湛?????
+                      📋 複製提示詞
                     </button>
                     <a
                       href="https://claude.ai"
@@ -407,7 +407,7 @@
                         gap: 4px;
                         text-decoration: none;
                       "
-                      >?? ??? Claude.ai</a
+                      >🔗 開啟 Claude.ai</a
                     >
                   </div>
                 </div>
@@ -420,15 +420,15 @@
               >
                 <div class="step-num">3</div>
                 <div class="step-body">
-                  <div class="step-title">????Claude ?豯止齒??JSON</div>
+                  <div class="step-title">貼入 Claude 回傳的 JSON</div>
                   <div class="step-desc">
-                    Claude ????????JSON ?瞉????瞏??瞏??湛??綽蟡?????
+                    Claude 會回傳一段 JSON 格式的風格規格，複製後貼到下方
                   </div>
                   <textarea
                     id="claude-json-input"
                     placeholder='{
-  "name": "?詨赯???",
-  "desc": "??渲...",
+  "name": "風格名稱",
+  "desc": "描述...",
   "bgColor": "#ffffff",
   "textColor": "#1a1a1a",
   "accentColor": "#c0392b",
@@ -436,7 +436,7 @@
   "mood": "...",
   "fontStyle": "...",
   "colors": ["#fff","#1a1a1a","#c0392b","#888"],
-  "colorNames": ["??魂?","???","????,"???"]
+  "colorNames": ["背景","文字","強調","次要"]
 }'
                     style="
                       width: 100%;
@@ -458,7 +458,7 @@
                     onclick="applyClaudeJson()"
                     style="margin-top: 10px"
                   >
-                    ??????踐僱
+                    ✨ 套用風格
                   </button>
                   <div
                     id="json-result-box"
@@ -472,7 +472,7 @@
                         color: var(--text);
                       "
                     >
-                      ???詨赯???
+                      ✅ 風格預覽
                     </div>
                     <div id="json-result-preview"></div>
                     <div style="display: flex; gap: 8px; margin-top: 12px">
@@ -480,13 +480,13 @@
                         class="btn-sm btn-primary"
                         onclick="saveJsonStyle()"
                       >
-                        ???蹎?詨赯菜?
+                        ✚ 加入風格庫
                       </button>
                       <button
                         class="btn-sm btn-secondary"
                         onclick="resetClaudeMode()"
                       >
-                        ??????
+                        重新開始
                       </button>
                     </div>
                   </div>
@@ -496,12 +496,12 @@
           </div>
         </div>
 
-        <!-- ???? View: Templates ???? -->
+        <!-- ── View: Templates ── -->
         <div class="view" id="view-templates">
           <div class="page-header">
-            <div class="page-title">?豰?嚗???/div>
+            <div class="page-title">模板產生器</div>
             <div class="page-desc">
-              ?漲謆?????嗉????瞏??嚗???僱??????豰??
+              以目前使用中的風格，產生各格式的可用模板。
             </div>
           </div>
 
@@ -510,19 +510,19 @@
               class="format-tab active"
               onclick="switchFormat('email', this)"
             >
-              ???HTML Email
+              📧 HTML Email
             </div>
             <div class="format-tab" onclick="switchFormat('html', this)">
-              ?? HTML ?祈?
+              🌐 HTML 網頁
             </div>
             <div class="format-tab" onclick="switchFormat('markdown', this)">
-              ?? Markdown
+              📝 Markdown
             </div>
             <div class="format-tab" onclick="switchFormat('word', this)">
-              ?? Word ???
+              📄 Word 指引
             </div>
             <div class="format-tab" onclick="switchFormat('ppt', this)">
-              ?? PPT ???
+              📊 PPT 指引
             </div>
           </div>
 
@@ -533,24 +533,24 @@
               data-sub="general"
               onclick="switchEmailSub('general', this)"
             >
-              ?????蟡迤?殉?赯?
+              📰 一般電子報
             </div>
             <div
               class="email-subtab"
               data-sub="news"
               onclick="switchEmailSub('news', this)"
             >
-              ?? ???????謢?
+              🗞 新聞收集摘要
             </div>
           </div>
 
           <div class="template-area">
             <div class="template-toolbar">
               <div class="template-toolbar-title" id="template-format-label">
-                HTML Email ?豰?
+                HTML Email 模板
               </div>
               <button class="copy-btn" id="copy-btn" onclick="copyTemplate()">
-                ?湛???賂?
+                複製全部
               </button>
             </div>
             <div class="template-code" id="template-code"></div>
@@ -561,7 +561,7 @@
             id="email-preview-frame"
             style="display: none"
           >
-            <div class="preview-label">??????</div>
+            <div class="preview-label">預覽效果</div>
             <iframe
               id="preview-iframe"
               style="width: 100%; height: 500px; border: none; background: #fff"
@@ -569,18 +569,18 @@
           </div>
         </div>
 
-        <!-- ???? View: Settings ???? -->
+        <!-- ── View: Settings ── -->
         <div class="view" id="view-settings">
           <div class="page-header">
-            <div class="page-title">????桀??</div>
-            <div class="page-desc">?桀???遴???蝞賃秧??????方??頦??????????/div>
+            <div class="page-title">個人設定</div>
+            <div class="page-desc">設定你的基本資訊，所有模板將自動帶入。</div>
           </div>
 
           <div class="settings-section">
-            <div class="settings-title">????蹓???</div>
+            <div class="settings-title">👤 品牌資訊</div>
             <div class="form-row">
               <div class="form-group">
-                <div class="form-label">??? / ?蹓???/div>
+                <div class="form-label">名稱 / 品牌名</div>
                 <input
                   class="form-input"
                   id="s-name"
@@ -589,7 +589,7 @@
                 />
               </div>
               <div class="form-group">
-                <div class="form-label">??? / ???</div>
+                <div class="form-label">職稱 / 副標</div>
                 <input
                   class="form-input"
                   id="s-title"
@@ -607,7 +607,7 @@
                 />
               </div>
               <div class="form-group">
-                <div class="form-label">?祈? / ???</div>
+                <div class="form-label">網站 / 連結</div>
                 <input
                   class="form-input"
                   id="s-website"
@@ -618,30 +618,30 @@
           </div>
 
           <div class="settings-section">
-            <div class="settings-title">?? Emoji ?輯撒???</div>
+            <div class="settings-title">😊 Emoji 使用規則</div>
             <div class="form-row">
               <div class="form-group">
-                <div class="form-label">?輯撒??擗?</div>
+                <div class="form-label">使用頻率</div>
                 <select class="form-input" id="s-emoji">
-                  <option value="selective">??賃祗???????祆葛??????魂??/option>
-                  <option value="always">?伍????選???/option>
-                  <option value="never">?????Emoji</option>
+                  <option value="selective">只在重點處點綴使用（推薦）</option>
+                  <option value="always">每個標題都加</option>
+                  <option value="never">不使用 Emoji</option>
                 </select>
               </div>
               <div class="form-group">
-                <div class="form-label">?芾郭? Emoji</div>
+                <div class="form-label">簽名 Emoji</div>
                 <input
                   class="form-input"
                   id="s-sig-emoji"
-                  placeholder="???"
-                  value="???"
+                  placeholder="✍️"
+                  value="✍️"
                 />
               </div>
             </div>
           </div>
 
           <div class="settings-section">
-            <div class="settings-title">?? AI ?謘?????桀??</div>
+            <div class="settings-title">🤖 AI 圖片分析設定</div>
             <div
               style="
                 font-size: 12px;
@@ -650,15 +650,15 @@
                 line-height: 1.7;
               "
             >
-              ??蹌?謘??梁???詨赯?賹?????Anthropic API Key??br />
-              ?謘??摮??城??甄
+              上傳圖片建立風格功能需要 Anthropic API Key。<br />
+              取得方式：前往
               <a
                 href="https://console.anthropic.com/settings/keys"
                 target="_blank"
                 style="color: var(--accent)"
                 >console.anthropic.com</a
               >
-              ??API Keys ??Create Key
+              → API Keys → Create Key
             </div>
             <div class="form-group">
               <div class="form-label">Anthropic API Key</div>
@@ -685,23 +685,24 @@
                   "
                   id="apikey-toggle"
                 >
-                  ?輯???
+                  顯示
                 </button>
               </div>
               <div
                 style="font-size: 11px; color: var(--muted); margin-top: 5px"
               >
-                ?? ?????????湔???踐秧????????笨蹓鳴??２??∠捂???
+                🔒 只存在你的瀏覽器本地，不會傳送到任何伺服器
               </div>
             </div>
           </div>
 
-          <button class="save-btn" onclick="saveSettings()">????桀??</button>
+          <button class="save-btn" onclick="saveSettings()">儲存設定</button>
         </div>
       </main>
     </div>
 
     <div class="toast" id="toast"></div>
+
 
     <script src="js/data.js"></script>
     <script src="js/render.js"></script>
