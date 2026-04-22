@@ -406,6 +406,43 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body);
 }
 .email-subtab.active { background: var(--surface); color: var(--text); border-color: var(--accent); }
 .email-subtab:hover:not(.active) { color: var(--text); }
+
+/* ── Mode Switcher ── */
+.mode-switcher {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+}
+.mode-btn {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px 18px; border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface); cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-btn:hover { border-color: #555; }
+.mode-btn.active { border-color: var(--accent); background: var(--surface2); box-shadow: 0 0 0 1px var(--accent); }
+.mode-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.mode-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.mode-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+/* ── Step cards ── */
+.mode-c-steps { display: flex; flex-direction: column; gap: 16px; }
+.step-card {
+  display: flex; gap: 16px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 22px;
+  transition: opacity 0.3s;
+}
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.step-body { flex: 1; }
+.step-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.step-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 0; }
+.step-card.active-step { border-color: var(--accent); opacity: 1 !important; pointer-events: auto !important; }
 </style>
 </head>
 <body>
@@ -465,45 +502,130 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body);
     <div class="view" id="view-upload">
       <div class="page-header">
         <div class="page-title">從圖片建立風格</div>
-        <div class="page-desc">上傳 1–5 張參考圖，AI 將綜合分析所有圖片的色彩、排版、字體層次，產生一個融合的設計風格。</div>
+        <div class="page-desc">上傳 1–5 張參考圖，AI 分析色彩、排版、字體層次，自動產生設計風格。</div>
       </div>
 
-      <!-- Upload Zone -->
-      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
-        <input type="file" id="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
-        <div class="upload-icon" id="upload-icon">🖼</div>
-        <div class="upload-title" id="upload-title">拖曳圖片至此，或點擊選擇</div>
-        <div class="upload-desc" id="upload-desc">支援 JPG、PNG、WebP　｜　可一次上傳最多 5 張<br>建議上傳：整體版面、標題區、內文段落、色彩應用<br><span style="font-size:11px;opacity:0.7;">需先在「個人設定」填入 Anthropic API Key</span></div>
-        <!-- Previews grid -->
-        <div id="upload-previews" style="display:none;margin-top:18px;display:none;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
-      </div>
-
-      <!-- File counter + clear -->
-      <div id="upload-meta" style="display:none;margin-top:12px;display:none;align-items:center;gap:12px;">
-        <span id="upload-count" style="font-size:13px;color:var(--muted);"></span>
-        <button class="btn-sm btn-secondary" onclick="resetUpload()" style="padding:4px 12px;font-size:11px;">✕ 清除全部</button>
-        <button class="btn-sm btn-primary" id="analyze-btn" onclick="analyzeImages()" style="padding:5px 16px;font-size:12px;">🤖 開始分析</button>
-      </div>
-
-      <div class="analyzing-box" id="analyzing-box">
-        <div class="analyzing-title">
-          🤖 AI 綜合分析中
-          <div class="dot-anim"><span></span><span></span><span></span></div>
+      <!-- ── Mode Switcher ── -->
+      <div class="mode-switcher" id="mode-switcher">
+        <div class="mode-btn active" id="mode-btn-api" onclick="switchAnalyzeMode('api')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-content">
+            <div class="mode-title">選項 A：直接分析</div>
+            <div class="mode-desc">填入 Anthropic API Key，在工具內即時分析。需自備 API 費用（每次約 $0.01–0.03）。</div>
+          </div>
         </div>
-        <div id="analyzing-status" style="font-size:13px;color:var(--muted)">正在讀取所有圖片...</div>
-        <div id="analyze-progress" style="margin-top:10px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;">
-          <div id="analyze-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.5s ease;border-radius:2px;"></div>
+        <div class="mode-btn" id="mode-btn-claude" onclick="switchAnalyzeMode('claude')">
+          <div class="mode-icon">💬</div>
+          <div class="mode-content">
+            <div class="mode-title">選項 C：貼回 Claude.ai</div>
+            <div class="mode-desc">不需 API Key，工具自動產生提示詞，貼回 Claude.ai 對話讓我分析，再把結果貼回來。Pro 訂閱免費。</div>
+          </div>
         </div>
       </div>
 
-      <div class="result-box" id="result-box">
-        <div style="font-size:16px;font-weight:700;margin-bottom:16px;">✨ 分析完成 — 新風格預覽</div>
-        <div class="result-preview-area" id="result-preview"></div>
-        <div style="display:flex;gap:10px;margin-top:16px;">
-          <button class="btn-sm btn-primary" onclick="saveGeneratedStyle()">✚ 加入風格庫</button>
-          <button class="btn-sm btn-secondary" onclick="resetUpload()">重新上傳</button>
+      <!-- ── Mode A: API ── -->
+      <div id="mode-a-section">
+        <!-- API Key quick check -->
+        <div id="apikey-status-bar" style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:8px;"></div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+          <input type="file" id="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
+          <div class="upload-icon" id="upload-icon">🖼</div>
+          <div class="upload-title" id="upload-title">拖曳圖片至此，或點擊選擇</div>
+          <div class="upload-desc" id="upload-desc">支援 JPG、PNG、WebP　｜　最多 5 張<br>建議：整體版面、標題區、內文、色彩、細節</div>
+          <div id="upload-previews" style="display:none;margin-top:18px;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
+        </div>
+
+        <div id="upload-meta" style="display:none;margin-top:12px;align-items:center;gap:12px;">
+          <span id="upload-count" style="font-size:13px;color:var(--muted);"></span>
+          <button class="btn-sm btn-secondary" onclick="resetUpload()" style="padding:4px 12px;font-size:11px;">✕ 清除</button>
+          <button class="btn-sm btn-primary" id="analyze-btn" onclick="analyzeImages()" style="padding:5px 16px;font-size:12px;">🤖 開始分析</button>
+        </div>
+
+        <div class="analyzing-box" id="analyzing-box">
+          <div class="analyzing-title">🤖 AI 綜合分析中 <div class="dot-anim"><span></span><span></span><span></span></div></div>
+          <div id="analyzing-status" style="font-size:13px;color:var(--muted)">正在讀取所有圖片...</div>
+          <div id="analyze-progress" style="margin-top:10px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;">
+            <div id="analyze-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.5s ease;border-radius:2px;"></div>
+          </div>
+        </div>
+
+        <div class="result-box" id="result-box">
+          <div style="font-size:16px;font-weight:700;margin-bottom:16px;">✨ 分析完成 — 新風格預覽</div>
+          <div class="result-preview-area" id="result-preview"></div>
+          <div style="display:flex;gap:10px;margin-top:16px;">
+            <button class="btn-sm btn-primary" onclick="saveGeneratedStyle()">✚ 加入風格庫</button>
+            <button class="btn-sm btn-secondary" onclick="resetUpload()">重新上傳</button>
+          </div>
         </div>
       </div>
+
+      <!-- ── Mode C: Claude.ai ── -->
+      <div id="mode-c-section" style="display:none;">
+        <div class="mode-c-steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">上傳你的參考圖片</div>
+              <div class="step-desc">選好圖片後，工具會自動產生分析提示詞</div>
+              <div class="upload-zone" id="upload-zone-c" onclick="document.getElementById('file-input-c').click()" style="margin-top:12px;padding:24px;">
+                <input type="file" id="file-input-c" accept="image/*" multiple onchange="handleFileSelectC(event)">
+                <div id="upload-icon-c" style="font-size:28px;">🖼</div>
+                <div id="upload-title-c" style="font-size:14px;font-weight:600;margin-top:6px;">點擊或拖曳圖片</div>
+                <div id="upload-previews-c" style="display:none;margin-top:14px;flex-wrap:wrap;gap:8px;justify-content:center;"></div>
+              </div>
+              <div id="upload-meta-c" style="display:none;margin-top:10px;align-items:center;gap:10px;">
+                <span id="upload-count-c" style="font-size:12px;color:var(--muted);"></span>
+                <button class="btn-sm btn-secondary" onclick="resetUploadC()" style="padding:3px 10px;font-size:11px;">✕ 清除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" id="step2-card" style="opacity:0.4;pointer-events:none;">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">複製提示詞，貼到 Claude.ai</div>
+              <div class="step-desc">把下方提示詞（含圖片說明）複製後，開啟 Claude.ai 新對話，上傳相同圖片並貼上提示詞</div>
+              <div id="claude-prompt-box" style="margin-top:12px;display:none;">
+                <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:12px;font-family:var(--font-mono);line-height:1.7;color:var(--text);max-height:180px;overflow-y:auto;white-space:pre-wrap;" id="claude-prompt-text"></div>
+                <button class="btn-sm btn-primary" onclick="copyClaudePrompt()" style="margin-top:10px;" id="copy-prompt-btn">📋 複製提示詞</button>
+                <a href="https://claude.ai" target="_blank" class="btn-sm btn-secondary" style="margin-top:10px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;">🔗 開啟 Claude.ai</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" id="step3-card" style="opacity:0.4;pointer-events:none;">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">貼入 Claude 回傳的 JSON</div>
+              <div class="step-desc">Claude 會回傳一段 JSON 格式的風格規格，複製後貼到下方</div>
+              <textarea id="claude-json-input" placeholder='{
+  "name": "風格名稱",
+  "desc": "描述...",
+  "bgColor": "#ffffff",
+  "textColor": "#1a1a1a",
+  "accentColor": "#c0392b",
+  "mutedColor": "#888888",
+  "mood": "...",
+  "fontStyle": "...",
+  "colors": ["#fff","#1a1a1a","#c0392b","#888"],
+  "colorNames": ["背景","文字","強調","次要"]
+}' style="width:100%;min-height:160px;margin-top:10px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-mono);font-size:11px;line-height:1.7;resize:vertical;"></textarea>
+              <button class="btn-sm btn-primary" onclick="applyClaudeJson()" style="margin-top:10px;">✨ 套用風格</button>
+              <div id="json-result-box" style="margin-top:16px;display:none;">
+                <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text);">✅ 風格預覽</div>
+                <div id="json-result-preview"></div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                  <button class="btn-sm btn-primary" onclick="saveJsonStyle()">✚ 加入風格庫</button>
+                  <button class="btn-sm btn-secondary" onclick="resetClaudeMode()">重新開始</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <!-- ── View: Templates ── -->
@@ -1837,11 +1959,224 @@ function showToast(msg) {
 }
 
 // ════════════════════════════════════════════
+// ANALYZE MODE SWITCHER
+// ════════════════════════════════════════════
+let analyzeMode = 'api'; // 'api' | 'claude'
+
+function switchAnalyzeMode(mode) {
+  analyzeMode = mode;
+  document.getElementById('mode-btn-api').classList.toggle('active', mode === 'api');
+  document.getElementById('mode-btn-claude').classList.toggle('active', mode === 'claude');
+  document.getElementById('mode-a-section').style.display = mode === 'api' ? 'block' : 'none';
+  document.getElementById('mode-c-section').style.display = mode === 'claude' ? 'block' : 'none';
+  if (mode === 'api') checkApiKeyStatus();
+}
+
+function checkApiKeyStatus() {
+  const bar = document.getElementById('apikey-status-bar');
+  if (!bar) return;
+  if (state.apiKey) {
+    bar.style.display = 'flex';
+    bar.style.background = 'rgba(39,174,96,0.12)';
+    bar.style.border = '1px solid rgba(39,174,96,0.3)';
+    bar.style.color = '#27ae60';
+    bar.innerHTML = '✅ API Key 已設定，可直接分析';
+  } else {
+    bar.style.display = 'flex';
+    bar.style.background = 'rgba(192,57,43,0.1)';
+    bar.style.border = '1px solid rgba(192,57,43,0.3)';
+    bar.style.color = 'var(--accent)';
+    bar.innerHTML = '⚠️ 尚未設定 API Key &nbsp;—&nbsp; <span style="cursor:pointer;text-decoration:underline;" onclick="switchView('settings',document.querySelector('[data-view=settings]'))">前往設定 →</span>';
+  }
+}
+
+// ════════════════════════════════════════════
+// MODE C — Claude.ai workflow
+// ════════════════════════════════════════════
+let uploadedImagesC = [];
+
+function handleFileSelectC(e) {
+  const files = Array.from(e.target.files);
+  addFilesC(files);
+  e.target.value = '';
+}
+
+function addFilesC(files) {
+  const remaining = 5 - uploadedImagesC.length;
+  files.slice(0, remaining).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedImagesC.push({ src: ev.target.result, type: file.type, name: file.name });
+      renderThumbnailsC();
+      generateClaudePrompt();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderThumbnailsC() {
+  const previewsEl = document.getElementById('upload-previews-c');
+  const metaEl = document.getElementById('upload-meta-c');
+  const countEl = document.getElementById('upload-count-c');
+  const iconEl = document.getElementById('upload-icon-c');
+  const titleEl = document.getElementById('upload-title-c');
+
+  if (!uploadedImagesC.length) {
+    previewsEl.style.display = 'none';
+    metaEl.style.display = 'none';
+    iconEl.style.display = '';
+    titleEl.style.display = '';
+    return;
+  }
+  iconEl.style.display = 'none';
+  titleEl.style.display = 'none';
+  previewsEl.style.display = 'flex';
+  metaEl.style.display = 'flex';
+  countEl.textContent = '已選 ' + uploadedImagesC.length + ' / 5 張';
+
+  previewsEl.innerHTML = uploadedImagesC.map((img, i) => `
+    <div style="position:relative;">
+      <img src="${img.src}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--accent);">
+      <div style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.6);color:#fff;width:16px;height:16px;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="removeImageC(${i})">✕</div>
+    </div>`).join('') +
+    (uploadedImagesC.length < 5 ? `<div style="width:80px;height:60px;border:2px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted);cursor:pointer;" onclick="document.getElementById('file-input-c').click()">＋</div>` : '');
+}
+
+function removeImageC(i) {
+  uploadedImagesC.splice(i, 1);
+  renderThumbnailsC();
+  if (uploadedImagesC.length) generateClaudePrompt();
+  else {
+    document.getElementById('claude-prompt-box').style.display = 'none';
+    document.getElementById('step2-card').style.opacity = '0.4';
+    document.getElementById('step2-card').style.pointerEvents = 'none';
+    document.getElementById('step3-card').style.opacity = '0.4';
+    document.getElementById('step3-card').style.pointerEvents = 'none';
+  }
+}
+
+function generateClaudePrompt() {
+  if (!uploadedImagesC.length) return;
+  const roles = ['整體版面','標題區','內文段落','色彩應用','細節元素'];
+  const imageList = uploadedImagesC.map((_, i) => `圖片 ${i+1}：${roles[i] || '參考圖'}`).join('\n');
+
+  const prompt = `請幫我分析以下 ${uploadedImagesC.length} 張設計參考圖，每張各代表不同設計面向：
+${imageList}
+
+請綜合所有圖片，產生一個統一的設計風格規格，並以下列 JSON 格式回覆（只要 JSON，不要其他說明）：
+
+{
+  "name": "風格名稱（3-6個中文字）",
+  "desc": "風格描述（25-45個中文字，說明視覺特色與適合用途）",
+  "mood": "整體氛圍（如：溫暖親切、簡潔專業）",
+  "bgColor": "#hex（背景主色）",
+  "textColor": "#hex（主文字色）",
+  "accentColor": "#hex（強調色）",
+  "mutedColor": "#hex（次要文字色）",
+  "colors": ["#hex_bg","#hex_text","#hex_accent","#hex_muted"],
+  "colorNames": ["背景","主文字","強調色","次要色"],
+  "fontStyle": "字體風格建議",
+  "layoutNote": "版型特色描述"
+}`;
+
+  document.getElementById('claude-prompt-text').textContent = prompt;
+  document.getElementById('claude-prompt-box').style.display = 'block';
+  document.getElementById('step2-card').style.opacity = '1';
+  document.getElementById('step2-card').style.pointerEvents = 'auto';
+  document.getElementById('step3-card').style.opacity = '1';
+  document.getElementById('step3-card').style.pointerEvents = 'auto';
+}
+
+function copyClaudePrompt() {
+  const text = document.getElementById('claude-prompt-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-prompt-btn');
+    btn.textContent = '✅ 已複製！';
+    setTimeout(() => { btn.textContent = '📋 複製提示詞'; }, 2000);
+  });
+}
+
+let jsonGeneratedStyle = null;
+
+function applyClaudeJson() {
+  const raw = document.getElementById('claude-json-input').value.trim();
+  if (!raw) { showToast('⚠️ 請先貼入 JSON'); return; }
+  try {
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const spec = JSON.parse(clean);
+    if (!spec.bgColor && !spec.colors) throw new Error('缺少色彩欄位');
+    jsonGeneratedStyle = {
+      id: 'custom_' + Date.now(),
+      name: spec.name || '自訂風格',
+      desc: spec.desc || '從圖片分析產生的設計風格',
+      colors: spec.colors || [spec.bgColor, spec.textColor, spec.accentColor, spec.mutedColor],
+      colorNames: spec.colorNames || ['背景','文字','強調','次要'],
+      builtin: false,
+      previewHtml: generatePreviewHtml(spec)
+    };
+    const resultEl = document.getElementById('json-result-box');
+    const previewEl = document.getElementById('json-result-preview');
+    previewEl.innerHTML = `
+      <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;">${jsonGeneratedStyle.previewHtml}</div>
+      <div style="font-size:13px;font-weight:700;color:${spec.accentColor||'var(--accent)'};">${jsonGeneratedStyle.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">${jsonGeneratedStyle.desc}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        ${jsonGeneratedStyle.colors.map((c,i)=>`<div style="text-align:center;"><div style="width:24px;height:24px;border-radius:50%;background:${c};border:1px solid var(--border);margin:0 auto 2px;"></div><div style="font-size:9px;color:var(--muted);">${jsonGeneratedStyle.colorNames[i]||''}</div></div>`).join('')}
+      </div>`;
+    resultEl.style.display = 'block';
+    showToast('✅ 風格解析成功！');
+  } catch(e) {
+    showToast('❌ JSON 格式錯誤，請重新貼入');
+    console.error(e);
+  }
+}
+
+function saveJsonStyle() {
+  if (!jsonGeneratedStyle) return;
+  state.styles[jsonGeneratedStyle.id] = jsonGeneratedStyle;
+  saveState();
+  renderStylesGrid();
+  showToast('✅「' + jsonGeneratedStyle.name + '」已加入風格庫！');
+  switchView('styles', document.querySelector('[data-view="styles"]'));
+}
+
+function resetClaudeMode() {
+  uploadedImagesC = [];
+  jsonGeneratedStyle = null;
+  document.getElementById('file-input-c').value = '';
+  document.getElementById('claude-json-input').value = '';
+  document.getElementById('claude-prompt-box').style.display = 'none';
+  document.getElementById('json-result-box').style.display = 'none';
+  document.getElementById('step2-card').style.opacity = '0.4';
+  document.getElementById('step2-card').style.pointerEvents = 'none';
+  document.getElementById('step3-card').style.opacity = '0.4';
+  document.getElementById('step3-card').style.pointerEvents = 'none';
+  renderThumbnailsC();
+}
+
+// Drag & drop for Mode C zone
+document.addEventListener('DOMContentLoaded', () => {
+  const zoneC = document.getElementById('upload-zone-c');
+  if (zoneC) {
+    zoneC.addEventListener('dragover', e => { e.preventDefault(); zoneC.classList.add('drag-over'); });
+    zoneC.addEventListener('dragleave', () => zoneC.classList.remove('drag-over'));
+    zoneC.addEventListener('drop', e => {
+      e.preventDefault(); zoneC.classList.remove('drag-over');
+      addFilesC(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+    });
+  }
+});
+
+// ════════════════════════════════════════════
 // INIT
 // ════════════════════════════════════════════
 loadState();
-// show subtabs by default (email is default tab)
 document.getElementById('email-subtabs').style.display = 'flex';
+// Initialize mode A as default and check API key
+setTimeout(() => {
+  checkApiKeyStatus();
+}, 100);
 </script>
 </body>
 </html>
