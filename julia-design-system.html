@@ -1,606 +1,1321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-TW">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Julia's Design System</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Cormorant+Garamond:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #0c0c0f;
-  --surface: #16161a;
-  --surface2: #1e1e24;
-  --border: #2a2a35;
-  --accent: #c0392b;
-  --accent2: #e8d5c4;
-  --text: #f0ece4;
-  --muted: #888;
-  --font-display: 'Playfair Display', serif;
-  --font-body: 'Noto Sans TC', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --shadow: 0 2px 12px rgba(0,0,0,0.4);
-  --transition: 0.25s ease;
-}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Julia's Design System</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Cormorant+Garamond:wght@400;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0c0c0f;
+        --surface: #16161a;
+        --surface2: #1e1e24;
+        --border: #2a2a35;
+        --accent: #c0392b;
+        --accent2: #e8d5c4;
+        --text: #f0ece4;
+        --muted: #888;
+        --font-display: "Playfair Display", serif;
+        --font-body: "Noto Sans TC", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        --transition: 0.25s ease;
+      }
 
-/* ── THEME: Light ── */
-[data-theme="light"] {
-  --bg: #f5f2ee;
-  --surface: #ffffff;
-  --surface2: #f0ece6;
-  --border: #ddd8d0;
-  --accent: #c0392b;
-  --accent2: #7a2020;
-  --text: #1a1a1a;
-  --muted: #777;
-  --shadow: 0 2px 12px rgba(0,0,0,0.1);
-}
+      /* ── THEME: Light ── */
+      [data-theme="light"] {
+        --bg: #f5f2ee;
+        --surface: #ffffff;
+        --surface2: #f0ece6;
+        --border: #ddd8d0;
+        --accent: #c0392b;
+        --accent2: #7a2020;
+        --text: #1a1a1a;
+        --muted: #777;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+      }
 
-/* ── THEME: Warm Sepia ── */
-[data-theme="sepia"] {
-  --bg: #f2ead8;
-  --surface: #faf5e8;
-  --surface2: #ede4cc;
-  --border: #d4c9a8;
-  --accent: #8b4513;
-  --accent2: #5c2d0a;
-  --text: #2c1a0e;
-  --muted: #8a7a60;
-  --shadow: 0 2px 12px rgba(80,40,0,0.15);
-}
+      /* ── THEME: Warm Sepia ── */
+      [data-theme="sepia"] {
+        --bg: #f2ead8;
+        --surface: #faf5e8;
+        --surface2: #ede4cc;
+        --border: #d4c9a8;
+        --accent: #8b4513;
+        --accent2: #5c2d0a;
+        --text: #2c1a0e;
+        --muted: #8a7a60;
+        --shadow: 0 2px 12px rgba(80, 40, 0, 0.15);
+      }
 
-/* ── THEME: Slate ── */
-[data-theme="slate"] {
-  --bg: #1e2433;
-  --surface: #262e42;
-  --surface2: #2e3850;
-  --border: #3a4560;
-  --accent: #6b8cff;
-  --accent2: #a0b8ff;
-  --text: #e8eaf6;
-  --muted: #7a8aaa;
-  --shadow: 0 2px 12px rgba(0,0,0,0.5);
-}
+      /* ── THEME: Slate ── */
+      [data-theme="slate"] {
+        --bg: #1e2433;
+        --surface: #262e42;
+        --surface2: #2e3850;
+        --border: #3a4560;
+        --accent: #6b8cff;
+        --accent2: #a0b8ff;
+        --text: #e8eaf6;
+        --muted: #7a8aaa;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+      }
 
-/* ── THEME: Pure Light ── */
-[data-theme="white"] {
-  --bg: #ffffff;
-  --surface: #fafafa;
-  --surface2: #f0f0f0;
-  --border: #e0e0e0;
-  --accent: #c0392b;
-  --accent2: #7a2020;
-  --text: #111111;
-  --muted: #666;
-  --shadow: 0 2px 12px rgba(0,0,0,0.08);
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; }
+      /* ── THEME: Pure Light ── */
+      [data-theme="white"] {
+        --bg: #ffffff;
+        --surface: #fafafa;
+        --surface2: #f0f0f0;
+        --border: #e0e0e0;
+        --accent: #c0392b;
+        --accent2: #7a2020;
+        --text: #111111;
+        --muted: #666;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        min-height: 100vh;
+      }
 
-/* ── Layout ── */
-.app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+      /* ── Layout ── */
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+      }
 
-/* ── Sidebar ── */
-.sidebar {
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  padding: 0;
-  position: sticky; top: 0; height: 100vh; overflow-y: auto;
-}
-.sidebar-header {
-  padding: 28px 24px 20px;
-  border-bottom: 1px solid var(--border);
-}
-.brand-name {
-  font-family: var(--font-display);
-  font-size: 22px;
-  color: var(--text);
-  letter-spacing: 0.5px;
-}
-.brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
-.sidebar-section { padding: 16px 24px 8px; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
-.nav-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 24px;
-  font-size: 13px; color: var(--muted);
-  cursor: pointer; transition: all 0.2s;
-  border-left: 2px solid transparent;
-}
-.nav-item:hover { color: var(--text); background: var(--surface2); }
-.nav-item.active { color: var(--text); border-left-color: var(--accent); background: var(--surface2); }
-.nav-icon { width: 16px; text-align: center; }
+      /* ── Sidebar ── */
+      .sidebar {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+      .sidebar-header {
+        padding: 28px 24px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand-name {
+        font-family: var(--font-display);
+        font-size: 22px;
+        color: var(--text);
+        letter-spacing: 0.5px;
+      }
+      .brand-sub {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      .sidebar-section {
+        padding: 16px 24px 8px;
+        font-size: 10px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 24px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        border-left: 2px solid transparent;
+      }
+      .nav-item:hover {
+        color: var(--text);
+        background: var(--surface2);
+      }
+      .nav-item.active {
+        color: var(--text);
+        border-left-color: var(--accent);
+        background: var(--surface2);
+      }
+      .nav-icon {
+        width: 16px;
+        text-align: center;
+      }
 
-.active-style-box {
-  margin: 16px;
-  padding: 14px 16px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  border-left: 3px solid var(--accent);
-}
-.active-style-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
-.active-style-name { font-size: 14px; font-weight: 700; color: var(--text); }
-.active-style-colors { display: flex; gap: 5px; margin-top: 8px; }
-.color-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+      .active-style-box {
+        margin: 16px;
+        padding: 14px 16px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        border-left: 3px solid var(--accent);
+      }
+      .active-style-label {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .active-style-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .active-style-colors {
+        display: flex;
+        gap: 5px;
+        margin-top: 8px;
+      }
+      .color-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
 
-/* ── Main ── */
-.main { padding: 36px 40px; overflow-y: auto; }
+      /* ── Main ── */
+      .main {
+        padding: 36px 40px;
+        overflow-y: auto;
+      }
 
-/* ── Views ── */
-.view { display: none; }
-.view.active { display: block; }
+      /* ── Views ── */
+      .view {
+        display: none;
+      }
+      .view.active {
+        display: block;
+      }
 
-/* ── Page header ── */
-.page-header { margin-bottom: 32px; }
-.page-title { font-family: var(--font-display); font-size: 32px; color: var(--text); margin-bottom: 6px; }
-.page-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+      /* ── Page header ── */
+      .page-header {
+        margin-bottom: 32px;
+      }
+      .page-title {
+        font-family: var(--font-display);
+        font-size: 32px;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+      .page-desc {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
 
-/* ── Style Cards Grid ── */
-.styles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+      /* ── Style Cards Grid ── */
+      .styles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
 
-.style-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-  position: relative;
-}
-.style-card:hover { transform: translateY(-4px); border-color: #444; }
-.style-card.active-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.style-card .active-badge {
-  display: none; position: absolute; top: 10px; right: 10px;
-  background: var(--accent); color: #fff;
-  font-size: 10px; font-weight: 700; letter-spacing: 1px;
-  padding: 3px 9px; border-radius: 20px;
-}
-.style-card.active-card .active-badge { display: block; }
+      .style-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s;
+        position: relative;
+      }
+      .style-card:hover {
+        transform: translateY(-4px);
+        border-color: #444;
+      }
+      .style-card.active-card {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .style-card .active-badge {
+        display: none;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 3px 9px;
+        border-radius: 20px;
+      }
+      .style-card.active-card .active-badge {
+        display: block;
+      }
 
-.card-preview { height: 160px; overflow: hidden; position: relative; }
-.card-info { padding: 16px 18px 18px; }
-.card-style-name { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
-.card-style-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
-.card-colors { display: flex; gap: 6px; align-items: center; }
-.card-color { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
-.card-actions { display: flex; gap: 8px; margin-top: 14px; }
-.btn-sm {
-  padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 600;
-  cursor: pointer; border: none; letter-spacing: 0.5px; transition: all 0.2s;
-}
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: #a93226; }
-.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover { border-color: #555; }
-.btn-danger { background: transparent; color: #e74c3c; border: 1px solid #e74c3c; }
-.btn-danger:hover { background: rgba(231,76,60,0.1); }
+      .card-preview {
+        height: 160px;
+        overflow: hidden;
+        position: relative;
+      }
+      .card-info {
+        padding: 16px 18px 18px;
+      }
+      .card-style-name {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      .card-style-desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 12px;
+      }
+      .card-colors {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .card-color {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .btn-sm {
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        letter-spacing: 0.5px;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #a93226;
+      }
+      .btn-secondary {
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        border-color: #555;
+      }
+      .btn-danger {
+        background: transparent;
+        color: #e74c3c;
+        border: 1px solid #e74c3c;
+      }
+      .btn-danger:hover {
+        background: rgba(231, 76, 60, 0.1);
+      }
 
-/* ── Upload Section ── */
-.upload-zone {
-  border: 2px dashed var(--border);
-  border-radius: 16px;
-  padding: 48px 32px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.3s;
-  background: var(--surface);
-  position: relative;
-}
-.upload-zone:hover, .upload-zone.drag-over {
-  border-color: var(--accent);
-  background: rgba(192,57,43,0.05);
-}
-.upload-zone input[type=file] { display: none; }
-.upload-icon { font-size: 40px; margin-bottom: 12px; }
-.upload-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-.upload-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
-.upload-preview { max-width: 100%; max-height: 300px; border-radius: 12px; margin-top: 20px; border: 1px solid var(--border); }
+      /* ── Upload Section ── */
+      .upload-zone {
+        border: 2px dashed var(--border);
+        border-radius: 16px;
+        padding: 48px 32px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: var(--surface);
+        position: relative;
+      }
+      .upload-zone:hover,
+      .upload-zone.drag-over {
+        border-color: var(--accent);
+        background: rgba(192, 57, 43, 0.05);
+      }
+      .upload-zone input[type="file"] {
+        display: none;
+      }
+      .upload-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+      .upload-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .upload-desc {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .upload-preview {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 12px;
+        margin-top: 20px;
+        border: 1px solid var(--border);
+      }
 
-.analyzing-box {
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  margin-top: 24px;
-  display: none;
-}
-.analyzing-box.show { display: block; }
-.analyzing-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-.dot-anim { display: inline-flex; gap: 4px; }
-.dot-anim span {
-  width: 6px; height: 6px; background: var(--accent);
-  border-radius: 50%; animation: bounce 1.2s infinite;
-}
-.dot-anim span:nth-child(2) { animation-delay: 0.2s; }
-.dot-anim span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+      .analyzing-box {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-top: 24px;
+        display: none;
+      }
+      .analyzing-box.show {
+        display: block;
+      }
+      .analyzing-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .dot-anim {
+        display: inline-flex;
+        gap: 4px;
+      }
+      .dot-anim span {
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        border-radius: 50%;
+        animation: bounce 1.2s infinite;
+      }
+      .dot-anim span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .dot-anim span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-6px);
+        }
+      }
 
-.result-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  margin-top: 20px;
-  display: none;
-}
-.result-box.show { display: block; }
-.result-preview-area { margin: 16px 0; border-radius: 10px; overflow: hidden; }
+      .result-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-top: 20px;
+        display: none;
+      }
+      .result-box.show {
+        display: block;
+      }
+      .result-preview-area {
+        margin: 16px 0;
+        border-radius: 10px;
+        overflow: hidden;
+      }
 
-/* ── Template Generator ── */
-.format-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
-.format-tab {
-  padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
-  cursor: pointer; border: 1px solid var(--border);
-  background: var(--surface); color: var(--muted);
-  transition: all 0.2s;
-}
-.format-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.format-tab:hover:not(.active) { color: var(--text); border-color: #555; }
+      /* ── Template Generator ── */
+      .format-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+      .format-tab {
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        transition: all 0.2s;
+      }
+      .format-tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .format-tab:hover:not(.active) {
+        color: var(--text);
+        border-color: #555;
+      }
 
-.template-area {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.template-toolbar {
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-}
-.template-toolbar-title { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
-.copy-btn {
-  padding: 5px 14px; border-radius: 6px; font-size: 11px; font-weight: 600;
-  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
-  cursor: pointer; transition: all 0.2s;
-}
-.copy-btn:hover { border-color: #555; }
-.copy-btn.copied { background: #27ae60; color: #fff; border-color: #27ae60; }
-.template-code {
-  padding: 20px 22px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.8;
-  color: #c8d0d8;
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-height: 480px;
-  overflow-y: auto;
-}
+      .template-area {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .template-toolbar {
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .template-toolbar-title {
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .copy-btn {
+        padding: 5px 14px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .copy-btn:hover {
+        border-color: #555;
+      }
+      .copy-btn.copied {
+        background: #27ae60;
+        color: #fff;
+        border-color: #27ae60;
+      }
+      .template-code {
+        padding: 20px 22px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        line-height: 1.8;
+        color: #c8d0d8;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 480px;
+        overflow-y: auto;
+      }
 
-/* ── Preview pane ── */
-.preview-frame {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  overflow: hidden;
-  margin-top: 24px;
-}
-.preview-label {
-  background: var(--surface2);
-  padding: 8px 18px;
-  font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;
-  border-bottom: 1px solid var(--border);
-}
+      /* ── Preview pane ── */
+      .preview-frame {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-top: 24px;
+      }
+      .preview-label {
+        background: var(--surface2);
+        padding: 8px 18px;
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border);
+      }
 
-/* ── Settings ── */
-.settings-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 20px;
-}
-.settings-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
-.form-input {
-  background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 6px; padding: 9px 13px;
-  color: var(--text); font-size: 13px; font-family: var(--font-body);
-  transition: border-color 0.2s;
-}
-.form-input:focus { outline: none; border-color: var(--accent); }
-.color-input-row { display: flex; align-items: center; gap: 8px; }
-.color-swatch { width: 36px; height: 36px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
-.save-btn {
-  padding: 10px 28px; border-radius: 8px;
-  background: var(--accent); color: #fff;
-  font-size: 13px; font-weight: 700;
-  border: none; cursor: pointer; transition: background 0.2s;
-  letter-spacing: 0.5px;
-}
-.save-btn:hover { background: #a93226; }
+      /* ── Settings ── */
+      .settings-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+      .settings-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .form-label {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .form-input {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 9px 13px;
+        color: var(--text);
+        font-size: 13px;
+        font-family: var(--font-body);
+        transition: border-color 0.2s;
+      }
+      .form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .color-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .color-swatch {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        cursor: pointer;
+      }
+      .save-btn {
+        padding: 10px 28px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        letter-spacing: 0.5px;
+      }
+      .save-btn:hover {
+        background: #a93226;
+      }
 
-/* ── Toast ── */
-.toast {
-  position: fixed; bottom: 28px; right: 28px;
-  background: #27ae60; color: #fff;
-  padding: 12px 22px; border-radius: 10px;
-  font-size: 13px; font-weight: 600;
-  opacity: 0; transform: translateY(12px);
-  transition: all 0.3s; pointer-events: none;
-  z-index: 9999;
-}
-.toast.show { opacity: 1; transform: translateY(0); }
+      /* ── Toast ── */
+      .toast {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        background: #27ae60;
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: all 0.3s;
+        pointer-events: none;
+        z-index: 9999;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+      /* ── Scrollbar ── */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
 
-/* ── Responsive ── */
-@media (max-width: 768px) {
-  .app { grid-template-columns: 1fr; }
-  .sidebar { position: relative; height: auto; }
-  .main { padding: 24px 20px; }
-}
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: relative;
+          height: auto;
+        }
+        .main {
+          padding: 24px 20px;
+        }
+      }
 
-/* ── Theme Toggle ── */
-.theme-toggle-bar {
-  display: flex; align-items: center; gap: 6px;
-  padding: 12px 16px;
-  margin: 0 16px 8px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.theme-toggle-label {
-  font-size: 10px; color: var(--muted);
-  letter-spacing: 2px; text-transform: uppercase;
-  margin-right: 2px; white-space: nowrap;
-}
-.theme-btn {
-  width: 28px; height: 28px; border-radius: 7px;
-  border: 2px solid transparent;
-  cursor: pointer; transition: all 0.2s;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px; flex-shrink: 0;
-}
-.theme-btn:hover { transform: scale(1.1); }
-.theme-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(192,57,43,0.25); }
-.theme-btn[data-t="dark"]  { background: #0c0c0f; }
-.theme-btn[data-t="light"] { background: #f5f2ee; }
-.theme-btn[data-t="sepia"] { background: #f2ead8; }
-.theme-btn[data-t="slate"] { background: #1e2433; }
-.theme-btn[data-t="white"] { background: #ffffff; border: 2px solid #e0e0e0; }
+      /* ── Theme Toggle ── */
+      .theme-toggle-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 16px;
+        margin: 0 16px 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .theme-toggle-label {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-right: 2px;
+        white-space: nowrap;
+      }
+      .theme-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .theme-btn:hover {
+        transform: scale(1.1);
+      }
+      .theme-btn.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.25);
+      }
+      .theme-btn[data-t="dark"] {
+        background: #0c0c0f;
+      }
+      .theme-btn[data-t="light"] {
+        background: #f5f2ee;
+      }
+      .theme-btn[data-t="sepia"] {
+        background: #f2ead8;
+      }
+      .theme-btn[data-t="slate"] {
+        background: #1e2433;
+      }
+      .theme-btn[data-t="white"] {
+        background: #ffffff;
+        border: 2px solid #e0e0e0;
+      }
 
-/* ── Upload thumbnails ── */
-.thumb-wrap {
-  position: relative; width: 90px; height: 90px;
-  border-radius: 8px; overflow: hidden;
-  border: 2px solid var(--border);
-  flex-shrink: 0;
-}
-.thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.thumb-remove {
-  position: absolute; top: 3px; right: 3px;
-  width: 18px; height: 18px; border-radius: 50%;
-  background: rgba(0,0,0,0.65); color: #fff;
-  font-size: 10px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; line-height: 1;
-}
-.thumb-label {
-  position: absolute; bottom: 0; left: 0; right: 0;
-  background: rgba(0,0,0,0.5); color: #fff;
-  font-size: 9px; text-align: center; padding: 2px 0; letter-spacing: 1px;
-}
-.thumb-add {
-  width: 90px; height: 90px; border-radius: 8px;
-  border: 2px dashed var(--border);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  cursor: pointer; color: var(--muted); font-size: 11px; gap: 4px;
-  flex-shrink: 0; transition: border-color 0.2s;
-}
-.thumb-add:hover { border-color: var(--accent); color: var(--accent); }
-.email-subtabs {
-  display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;
-}
-.email-subtab {
-  padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
-  cursor: pointer; border: 1px solid var(--border);
-  background: var(--surface2); color: var(--muted);
-  transition: all 0.2s;
-}
-.email-subtab.active { background: var(--surface); color: var(--text); border-color: var(--accent); }
-.email-subtab:hover:not(.active) { color: var(--text); }
+      /* ── Upload thumbnails ── */
+      .thumb-wrap {
+        position: relative;
+        width: 90px;
+        height: 90px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid var(--border);
+        flex-shrink: 0;
+      }
+      .thumb-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .thumb-remove {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .thumb-label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        font-size: 9px;
+        text-align: center;
+        padding: 2px 0;
+        letter-spacing: 1px;
+      }
+      .thumb-add {
+        width: 90px;
+        height: 90px;
+        border-radius: 8px;
+        border: 2px dashed var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 11px;
+        gap: 4px;
+        flex-shrink: 0;
+        transition: border-color 0.2s;
+      }
+      .thumb-add:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .email-subtabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .email-subtab {
+        padding: 5px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        color: var(--muted);
+        transition: all 0.2s;
+      }
+      .email-subtab.active {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .email-subtab:hover:not(.active) {
+        color: var(--text);
+      }
 
-/* ── Mode Switcher ── */
-.mode-switcher {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
-}
-.mode-btn {
-  display: flex; gap: 14px; align-items: flex-start;
-  padding: 16px 18px; border-radius: 12px;
-  border: 2px solid var(--border);
-  background: var(--surface); cursor: pointer;
-  transition: all 0.2s;
-}
-.mode-btn:hover { border-color: #555; }
-.mode-btn.active { border-color: var(--accent); background: var(--surface2); box-shadow: 0 0 0 1px var(--accent); }
-.mode-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
-.mode-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
-.mode-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+      /* ── Mode Switcher ── */
+      .mode-switcher {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .mode-btn {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 16px 18px;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        background: var(--surface);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .mode-btn:hover {
+        border-color: #555;
+      }
+      .mode-btn.active {
+        border-color: var(--accent);
+        background: var(--surface2);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .mode-icon {
+        font-size: 24px;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .mode-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 5px;
+      }
+      .mode-desc {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
 
-/* ── Step cards ── */
-.mode-c-steps { display: flex; flex-direction: column; gap: 16px; }
-.step-card {
-  display: flex; gap: 16px; align-items: flex-start;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; padding: 20px 22px;
-  transition: opacity 0.3s;
-}
-.step-num {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--accent); color: #fff;
-  font-size: 13px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; margin-top: 2px;
-}
-.step-body { flex: 1; }
-.step-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-.step-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 0; }
-.step-card.active-step { border-color: var(--accent); opacity: 1 !important; pointer-events: auto !important; }
-</style>
-</head>
-<body>
+      /* ── Step cards ── */
+      .mode-c-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .step-card {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 22px;
+        transition: opacity 0.3s;
+      }
+      .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .step-body {
+        flex: 1;
+      }
+      .step-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .step-desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+        margin-bottom: 0;
+      }
+      .step-card.active-step {
+        border-color: var(--accent);
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand-name">Julia's DS</div>
+          <div class="brand-sub">Design System</div>
+        </div>
 
-<div class="app">
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <div class="brand-name">Julia's DS</div>
-      <div class="brand-sub">Design System</div>
-    </div>
+        <div class="active-style-box" id="sidebar-active">
+          <div class="active-style-label">目前使用風格</div>
+          <div class="active-style-name" id="sidebar-style-name">—</div>
+          <div class="active-style-colors" id="sidebar-colors"></div>
+        </div>
 
-    <div class="active-style-box" id="sidebar-active">
-      <div class="active-style-label">目前使用風格</div>
-      <div class="active-style-name" id="sidebar-style-name">—</div>
-      <div class="active-style-colors" id="sidebar-colors"></div>
-    </div>
-
-    <!-- Theme Toggle -->
-    <div class="theme-toggle-bar">
-      <div class="theme-toggle-label">背景</div>
-      <div class="theme-btn active" data-t="dark"   onclick="setTheme('dark',this)"   title="深色">🌑</div>
-      <div class="theme-btn"        data-t="light"  onclick="setTheme('light',this)"  title="淺色">☀️</div>
-      <div class="theme-btn"        data-t="sepia"  onclick="setTheme('sepia',this)"  title="暖米">📜</div>
-      <div class="theme-btn"        data-t="slate"  onclick="setTheme('slate',this)"  title="藍灰">🌊</div>
-      <div class="theme-btn"        data-t="white"  onclick="setTheme('white',this)"  title="純白">⬜</div>
-    </div>
-
-    <div class="sidebar-section">工具</div>
-    <div class="nav-item active" data-view="styles" onclick="switchView('styles', this)">
-      <span class="nav-icon">🗂</span> 風格庫
-    </div>
-    <div class="nav-item" data-view="upload" onclick="switchView('upload', this)">
-      <span class="nav-icon">🖼</span> 上傳圖片建立風格
-    </div>
-    <div class="nav-item" data-view="templates" onclick="switchView('templates', this)">
-      <span class="nav-icon">📄</span> 模板產生器
-    </div>
-    <div class="nav-item" data-view="settings" onclick="switchView('settings', this)">
-      <span class="nav-icon">⚙️</span> 個人設定
-    </div>
-  </aside>
-
-  <!-- Main Content -->
-  <main class="main">
-
-    <!-- ── View: Style Library ── -->
-    <div class="view active" id="view-styles">
-      <div class="page-header">
-        <div class="page-title">風格庫</div>
-        <div class="page-desc">管理你的所有設計風格，點擊「設為使用中」即可切換。</div>
-      </div>
-      <div class="styles-grid" id="styles-grid"></div>
-    </div>
-
-    <!-- ── View: Upload ── -->
-    <div class="view" id="view-upload">
-      <div class="page-header">
-        <div class="page-title">從圖片建立風格</div>
-        <div class="page-desc">上傳 1–5 張參考圖，AI 分析色彩、排版、字體層次，自動產生設計風格。</div>
-      </div>
-
-      <!-- ── Mode Switcher ── -->
-      <div class="mode-switcher" id="mode-switcher">
-        <div class="mode-btn active" id="mode-btn-api" onclick="switchAnalyzeMode('api')">
-          <div class="mode-icon">⚡</div>
-          <div class="mode-content">
-            <div class="mode-title">選項 A：直接分析</div>
-            <div class="mode-desc">填入 Anthropic API Key，在工具內即時分析。需自備 API 費用（每次約 $0.01–0.03）。</div>
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-bar">
+          <div class="theme-toggle-label">背景</div>
+          <div
+            class="theme-btn active"
+            data-t="dark"
+            onclick="setTheme('dark', this)"
+            title="深色"
+          >
+            🌑
+          </div>
+          <div
+            class="theme-btn"
+            data-t="light"
+            onclick="setTheme('light', this)"
+            title="淺色"
+          >
+            ☀️
+          </div>
+          <div
+            class="theme-btn"
+            data-t="sepia"
+            onclick="setTheme('sepia', this)"
+            title="暖米"
+          >
+            📜
+          </div>
+          <div
+            class="theme-btn"
+            data-t="slate"
+            onclick="setTheme('slate', this)"
+            title="藍灰"
+          >
+            🌊
+          </div>
+          <div
+            class="theme-btn"
+            data-t="white"
+            onclick="setTheme('white', this)"
+            title="純白"
+          >
+            ⬜
           </div>
         </div>
-        <div class="mode-btn" id="mode-btn-claude" onclick="switchAnalyzeMode('claude')">
-          <div class="mode-icon">💬</div>
-          <div class="mode-content">
-            <div class="mode-title">選項 C：貼回 Claude.ai</div>
-            <div class="mode-desc">不需 API Key，工具自動產生提示詞，貼回 Claude.ai 對話讓我分析，再把結果貼回來。Pro 訂閱免費。</div>
+
+        <div class="sidebar-section">工具</div>
+        <div
+          class="nav-item active"
+          data-view="styles"
+          onclick="switchView('styles', this)"
+        >
+          <span class="nav-icon">🗂</span> 風格庫
+        </div>
+        <div
+          class="nav-item"
+          data-view="upload"
+          onclick="switchView('upload', this)"
+        >
+          <span class="nav-icon">🖼</span> 上傳圖片建立風格
+        </div>
+        <div
+          class="nav-item"
+          data-view="templates"
+          onclick="switchView('templates', this)"
+        >
+          <span class="nav-icon">📄</span> 模板產生器
+        </div>
+        <div
+          class="nav-item"
+          data-view="settings"
+          onclick="switchView('settings', this)"
+        >
+          <span class="nav-icon">⚙️</span> 個人設定
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main">
+        <!-- ── View: Style Library ── -->
+        <div class="view active" id="view-styles">
+          <div class="page-header">
+            <div class="page-title">風格庫</div>
+            <div class="page-desc">
+              管理你的所有設計風格，點擊「設為使用中」即可切換。
+            </div>
           </div>
-        </div>
-      </div>
-
-      <!-- ── Mode A: API ── -->
-      <div id="mode-a-section">
-        <!-- API Key quick check -->
-        <div id="apikey-status-bar" style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:8px;"></div>
-
-        <!-- Upload Zone -->
-        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
-          <input type="file" id="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
-          <div class="upload-icon" id="upload-icon">🖼</div>
-          <div class="upload-title" id="upload-title">拖曳圖片至此，或點擊選擇</div>
-          <div class="upload-desc" id="upload-desc">支援 JPG、PNG、WebP　｜　最多 5 張<br>建議：整體版面、標題區、內文、色彩、細節</div>
-          <div id="upload-previews" style="display:none;margin-top:18px;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
+          <div class="styles-grid" id="styles-grid"></div>
         </div>
 
-        <div id="upload-meta" style="display:none;margin-top:12px;align-items:center;gap:12px;">
-          <span id="upload-count" style="font-size:13px;color:var(--muted);"></span>
-          <button class="btn-sm btn-secondary" onclick="resetUpload()" style="padding:4px 12px;font-size:11px;">✕ 清除</button>
-          <button class="btn-sm btn-primary" id="analyze-btn" onclick="analyzeImages()" style="padding:5px 16px;font-size:12px;">🤖 開始分析</button>
-        </div>
-
-        <div class="analyzing-box" id="analyzing-box">
-          <div class="analyzing-title">🤖 AI 綜合分析中 <div class="dot-anim"><span></span><span></span><span></span></div></div>
-          <div id="analyzing-status" style="font-size:13px;color:var(--muted)">正在讀取所有圖片...</div>
-          <div id="analyze-progress" style="margin-top:10px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;">
-            <div id="analyze-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.5s ease;border-radius:2px;"></div>
+        <!-- ── View: Upload ── -->
+        <div class="view" id="view-upload">
+          <div class="page-header">
+            <div class="page-title">從圖片建立風格</div>
+            <div class="page-desc">
+              上傳 1–5 張參考圖，AI 分析色彩、排版、字體層次，自動產生設計風格。
+            </div>
           </div>
-        </div>
 
-        <div class="result-box" id="result-box">
-          <div style="font-size:16px;font-weight:700;margin-bottom:16px;">✨ 分析完成 — 新風格預覽</div>
-          <div class="result-preview-area" id="result-preview"></div>
-          <div style="display:flex;gap:10px;margin-top:16px;">
-            <button class="btn-sm btn-primary" onclick="saveGeneratedStyle()">✚ 加入風格庫</button>
-            <button class="btn-sm btn-secondary" onclick="resetUpload()">重新上傳</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── Mode C: Claude.ai ── -->
-      <div id="mode-c-section" style="display:none;">
-        <div class="mode-c-steps">
-          <div class="step-card">
-            <div class="step-num">1</div>
-            <div class="step-body">
-              <div class="step-title">上傳你的參考圖片</div>
-              <div class="step-desc">選好圖片後，工具會自動產生分析提示詞</div>
-              <div class="upload-zone" id="upload-zone-c" onclick="document.getElementById('file-input-c').click()" style="margin-top:12px;padding:24px;">
-                <input type="file" id="file-input-c" accept="image/*" multiple onchange="handleFileSelectC(event)">
-                <div id="upload-icon-c" style="font-size:28px;">🖼</div>
-                <div id="upload-title-c" style="font-size:14px;font-weight:600;margin-top:6px;">點擊或拖曳圖片</div>
-                <div id="upload-previews-c" style="display:none;margin-top:14px;flex-wrap:wrap;gap:8px;justify-content:center;"></div>
+          <!-- ── Mode Switcher ── -->
+          <div class="mode-switcher" id="mode-switcher">
+            <div
+              class="mode-btn active"
+              id="mode-btn-api"
+              onclick="switchAnalyzeMode('api')"
+            >
+              <div class="mode-icon">⚡</div>
+              <div class="mode-content">
+                <div class="mode-title">選項 A：直接分析</div>
+                <div class="mode-desc">
+                  填入 Anthropic API Key，在工具內即時分析。需自備 API
+                  費用（每次約 $0.01–0.03）。
+                </div>
               </div>
-              <div id="upload-meta-c" style="display:none;margin-top:10px;align-items:center;gap:10px;">
-                <span id="upload-count-c" style="font-size:12px;color:var(--muted);"></span>
-                <button class="btn-sm btn-secondary" onclick="resetUploadC()" style="padding:3px 10px;font-size:11px;">✕ 清除</button>
+            </div>
+            <div
+              class="mode-btn"
+              id="mode-btn-claude"
+              onclick="switchAnalyzeMode('claude')"
+            >
+              <div class="mode-icon">💬</div>
+              <div class="mode-content">
+                <div class="mode-title">選項 C：貼回 Claude.ai</div>
+                <div class="mode-desc">
+                  不需 API Key，工具自動產生提示詞，貼回 Claude.ai
+                  對話讓我分析，再把結果貼回來。Pro 訂閱免費。
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="step-card" id="step2-card" style="opacity:0.4;pointer-events:none;">
-            <div class="step-num">2</div>
-            <div class="step-body">
-              <div class="step-title">複製提示詞，貼到 Claude.ai</div>
-              <div class="step-desc">把下方提示詞（含圖片說明）複製後，開啟 Claude.ai 新對話，上傳相同圖片並貼上提示詞</div>
-              <div id="claude-prompt-box" style="margin-top:12px;display:none;">
-                <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:12px;font-family:var(--font-mono);line-height:1.7;color:var(--text);max-height:180px;overflow-y:auto;white-space:pre-wrap;" id="claude-prompt-text"></div>
-                <button class="btn-sm btn-primary" onclick="copyClaudePrompt()" style="margin-top:10px;" id="copy-prompt-btn">📋 複製提示詞</button>
-                <a href="https://claude.ai" target="_blank" class="btn-sm btn-secondary" style="margin-top:10px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;">🔗 開啟 Claude.ai</a>
+          <!-- ── Mode A: API ── -->
+          <div id="mode-a-section">
+            <!-- API Key quick check -->
+            <div
+              id="apikey-status-bar"
+              style="
+                display: none;
+                margin-bottom: 16px;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-size: 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              "
+            ></div>
+
+            <!-- Upload Zone -->
+            <div
+              class="upload-zone"
+              id="upload-zone"
+              onclick="document.getElementById('file-input').click()"
+            >
+              <input
+                type="file"
+                id="file-input"
+                accept="image/*"
+                multiple
+                onchange="handleFileSelect(event)"
+              />
+              <div class="upload-icon" id="upload-icon">🖼</div>
+              <div class="upload-title" id="upload-title">
+                拖曳圖片至此，或點擊選擇
+              </div>
+              <div class="upload-desc" id="upload-desc">
+                支援 JPG、PNG、WebP　｜　最多 5 張<br />建議：整體版面、標題區、內文、色彩、細節
+              </div>
+              <div
+                id="upload-previews"
+                style="
+                  display: none;
+                  margin-top: 18px;
+                  flex-wrap: wrap;
+                  gap: 10px;
+                  justify-content: center;
+                "
+              ></div>
+            </div>
+
+            <div
+              id="upload-meta"
+              style="
+                display: none;
+                margin-top: 12px;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              <span
+                id="upload-count"
+                style="font-size: 13px; color: var(--muted)"
+              ></span>
+              <button
+                class="btn-sm btn-secondary"
+                onclick="resetUpload()"
+                style="padding: 4px 12px; font-size: 11px"
+              >
+                ✕ 清除
+              </button>
+              <button
+                class="btn-sm btn-primary"
+                id="analyze-btn"
+                onclick="analyzeImages()"
+                style="padding: 5px 16px; font-size: 12px"
+              >
+                🤖 開始分析
+              </button>
+            </div>
+
+            <div class="analyzing-box" id="analyzing-box">
+              <div class="analyzing-title">
+                🤖 AI 綜合分析中
+                <div class="dot-anim">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div
+                id="analyzing-status"
+                style="font-size: 13px; color: var(--muted)"
+              >
+                正在讀取所有圖片...
+              </div>
+              <div
+                id="analyze-progress"
+                style="
+                  margin-top: 10px;
+                  height: 3px;
+                  background: var(--border);
+                  border-radius: 2px;
+                  overflow: hidden;
+                "
+              >
+                <div
+                  id="analyze-bar"
+                  style="
+                    height: 100%;
+                    width: 0%;
+                    background: var(--accent);
+                    transition: width 0.5s ease;
+                    border-radius: 2px;
+                  "
+                ></div>
+              </div>
+            </div>
+
+            <div class="result-box" id="result-box">
+              <div
+                style="font-size: 16px; font-weight: 700; margin-bottom: 16px"
+              >
+                ✨ 分析完成 — 新風格預覽
+              </div>
+              <div class="result-preview-area" id="result-preview"></div>
+              <div style="display: flex; gap: 10px; margin-top: 16px">
+                <button
+                  class="btn-sm btn-primary"
+                  onclick="saveGeneratedStyle()"
+                >
+                  ✚ 加入風格庫
+                </button>
+                <button class="btn-sm btn-secondary" onclick="resetUpload()">
+                  重新上傳
+                </button>
               </div>
             </div>
           </div>
 
-          <div class="step-card" id="step3-card" style="opacity:0.4;pointer-events:none;">
-            <div class="step-num">3</div>
-            <div class="step-body">
-              <div class="step-title">貼入 Claude 回傳的 JSON</div>
-              <div class="step-desc">Claude 會回傳一段 JSON 格式的風格規格，複製後貼到下方</div>
-              <textarea id="claude-json-input" placeholder='{
+          <!-- ── Mode C: Claude.ai ── -->
+          <div id="mode-c-section" style="display: none">
+            <div class="mode-c-steps">
+              <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <div class="step-title">上傳你的參考圖片</div>
+                  <div class="step-desc">
+                    選好圖片後，工具會自動產生分析提示詞
+                  </div>
+                  <div
+                    class="upload-zone"
+                    id="upload-zone-c"
+                    onclick="document.getElementById('file-input-c').click()"
+                    style="margin-top: 12px; padding: 24px"
+                  >
+                    <input
+                      type="file"
+                      id="file-input-c"
+                      accept="image/*"
+                      multiple
+                      onchange="handleFileSelectC(event)"
+                    />
+                    <div id="upload-icon-c" style="font-size: 28px">🖼</div>
+                    <div
+                      id="upload-title-c"
+                      style="font-size: 14px; font-weight: 600; margin-top: 6px"
+                    >
+                      點擊或拖曳圖片
+                    </div>
+                    <div
+                      id="upload-previews-c"
+                      style="
+                        display: none;
+                        margin-top: 14px;
+                        flex-wrap: wrap;
+                        gap: 8px;
+                        justify-content: center;
+                      "
+                    ></div>
+                  </div>
+                  <div
+                    id="upload-meta-c"
+                    style="
+                      display: none;
+                      margin-top: 10px;
+                      align-items: center;
+                      gap: 10px;
+                    "
+                  >
+                    <span
+                      id="upload-count-c"
+                      style="font-size: 12px; color: var(--muted)"
+                    ></span>
+                    <button
+                      class="btn-sm btn-secondary"
+                      onclick="resetUploadC()"
+                      style="padding: 3px 10px; font-size: 11px"
+                    >
+                      ✕ 清除
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="step-card"
+                id="step2-card"
+                style="opacity: 0.4; pointer-events: none"
+              >
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <div class="step-title">複製提示詞，貼到 Claude.ai</div>
+                  <div class="step-desc">
+                    把下方提示詞（含圖片說明）複製後，開啟 Claude.ai
+                    新對話，上傳相同圖片並貼上提示詞
+                  </div>
+                  <div
+                    id="claude-prompt-box"
+                    style="margin-top: 12px; display: none"
+                  >
+                    <div
+                      style="
+                        background: var(--surface2);
+                        border: 1px solid var(--border);
+                        border-radius: 8px;
+                        padding: 14px 16px;
+                        font-size: 12px;
+                        font-family: var(--font-mono);
+                        line-height: 1.7;
+                        color: var(--text);
+                        max-height: 180px;
+                        overflow-y: auto;
+                        white-space: pre-wrap;
+                      "
+                      id="claude-prompt-text"
+                    ></div>
+                    <button
+                      class="btn-sm btn-primary"
+                      onclick="copyClaudePrompt()"
+                      style="margin-top: 10px"
+                      id="copy-prompt-btn"
+                    >
+                      📋 複製提示詞
+                    </button>
+                    <a
+                      href="https://claude.ai"
+                      target="_blank"
+                      class="btn-sm btn-secondary"
+                      style="
+                        margin-top: 10px;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 4px;
+                        text-decoration: none;
+                      "
+                      >🔗 開啟 Claude.ai</a
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="step-card"
+                id="step3-card"
+                style="opacity: 0.4; pointer-events: none"
+              >
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <div class="step-title">貼入 Claude 回傳的 JSON</div>
+                  <div class="step-desc">
+                    Claude 會回傳一段 JSON 格式的風格規格，複製後貼到下方
+                  </div>
+                  <textarea
+                    id="claude-json-input"
+                    placeholder='{
   "name": "風格名稱",
   "desc": "描述...",
   "bgColor": "#ffffff",
@@ -611,183 +1326,331 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body);
   "fontStyle": "...",
   "colors": ["#fff","#1a1a1a","#c0392b","#888"],
   "colorNames": ["背景","文字","強調","次要"]
-}' style="width:100%;min-height:160px;margin-top:10px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-mono);font-size:11px;line-height:1.7;resize:vertical;"></textarea>
-              <button class="btn-sm btn-primary" onclick="applyClaudeJson()" style="margin-top:10px;">✨ 套用風格</button>
-              <div id="json-result-box" style="margin-top:16px;display:none;">
-                <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--text);">✅ 風格預覽</div>
-                <div id="json-result-preview"></div>
-                <div style="display:flex;gap:8px;margin-top:12px;">
-                  <button class="btn-sm btn-primary" onclick="saveJsonStyle()">✚ 加入風格庫</button>
-                  <button class="btn-sm btn-secondary" onclick="resetClaudeMode()">重新開始</button>
+}'
+                    style="
+                      width: 100%;
+                      min-height: 160px;
+                      margin-top: 10px;
+                      padding: 12px;
+                      background: var(--surface2);
+                      border: 1px solid var(--border);
+                      border-radius: 8px;
+                      color: var(--text);
+                      font-family: var(--font-mono);
+                      font-size: 11px;
+                      line-height: 1.7;
+                      resize: vertical;
+                    "
+                  ></textarea>
+                  <button
+                    class="btn-sm btn-primary"
+                    onclick="applyClaudeJson()"
+                    style="margin-top: 10px"
+                  >
+                    ✨ 套用風格
+                  </button>
+                  <div
+                    id="json-result-box"
+                    style="margin-top: 16px; display: none"
+                  >
+                    <div
+                      style="
+                        font-size: 14px;
+                        font-weight: 700;
+                        margin-bottom: 10px;
+                        color: var(--text);
+                      "
+                    >
+                      ✅ 風格預覽
+                    </div>
+                    <div id="json-result-preview"></div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px">
+                      <button
+                        class="btn-sm btn-primary"
+                        onclick="saveJsonStyle()"
+                      >
+                        ✚ 加入風格庫
+                      </button>
+                      <button
+                        class="btn-sm btn-secondary"
+                        onclick="resetClaudeMode()"
+                      >
+                        重新開始
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
+        <!-- ── View: Templates ── -->
+        <div class="view" id="view-templates">
+          <div class="page-header">
+            <div class="page-title">模板產生器</div>
+            <div class="page-desc">
+              以目前使用中的風格，產生各格式的可用模板。
+            </div>
+          </div>
+
+          <div class="format-tabs">
+            <div
+              class="format-tab active"
+              onclick="switchFormat('email', this)"
+            >
+              📧 HTML Email
+            </div>
+            <div class="format-tab" onclick="switchFormat('html', this)">
+              🌐 HTML 網頁
+            </div>
+            <div class="format-tab" onclick="switchFormat('markdown', this)">
+              📝 Markdown
+            </div>
+            <div class="format-tab" onclick="switchFormat('word', this)">
+              📄 Word 指引
+            </div>
+            <div class="format-tab" onclick="switchFormat('ppt', this)">
+              📊 PPT 指引
+            </div>
+          </div>
+
+          <!-- Email Sub-format selector (only shown when Email tab active) -->
+          <div class="email-subtabs" id="email-subtabs">
+            <div
+              class="email-subtab active"
+              data-sub="general"
+              onclick="switchEmailSub('general', this)"
+            >
+              📰 一般電子報
+            </div>
+            <div
+              class="email-subtab"
+              data-sub="news"
+              onclick="switchEmailSub('news', this)"
+            >
+              🗞 新聞收集摘要
+            </div>
+          </div>
+
+          <div class="template-area">
+            <div class="template-toolbar">
+              <div class="template-toolbar-title" id="template-format-label">
+                HTML Email 模板
+              </div>
+              <button class="copy-btn" id="copy-btn" onclick="copyTemplate()">
+                複製全部
+              </button>
+            </div>
+            <div class="template-code" id="template-code"></div>
+          </div>
+
+          <div
+            class="preview-frame"
+            id="email-preview-frame"
+            style="display: none"
+          >
+            <div class="preview-label">預覽效果</div>
+            <iframe
+              id="preview-iframe"
+              style="width: 100%; height: 500px; border: none; background: #fff"
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- ── View: Settings ── -->
+        <div class="view" id="view-settings">
+          <div class="page-header">
+            <div class="page-title">個人設定</div>
+            <div class="page-desc">設定你的基本資訊，所有模板將自動帶入。</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-title">👤 品牌資訊</div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">名稱 / 品牌名</div>
+                <input
+                  class="form-input"
+                  id="s-name"
+                  placeholder="Julia"
+                  value="Julia"
+                />
+              </div>
+              <div class="form-group">
+                <div class="form-label">職稱 / 副標</div>
+                <input
+                  class="form-input"
+                  id="s-title"
+                  placeholder="Content Creator"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">Email</div>
+                <input
+                  class="form-input"
+                  id="s-email"
+                  placeholder="julia@example.com"
+                />
+              </div>
+              <div class="form-group">
+                <div class="form-label">網站 / 連結</div>
+                <input
+                  class="form-input"
+                  id="s-website"
+                  placeholder="https://julia.com"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-title">😊 Emoji 使用規則</div>
+            <div class="form-row">
+              <div class="form-group">
+                <div class="form-label">使用頻率</div>
+                <select class="form-input" id="s-emoji">
+                  <option value="selective">只在重點處點綴使用（推薦）</option>
+                  <option value="always">每個標題都加</option>
+                  <option value="never">不使用 Emoji</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <div class="form-label">簽名 Emoji</div>
+                <input
+                  class="form-input"
+                  id="s-sig-emoji"
+                  placeholder="✍️"
+                  value="✍️"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-title">🤖 AI 圖片分析設定</div>
+            <div
+              style="
+                font-size: 12px;
+                color: var(--muted);
+                margin-bottom: 14px;
+                line-height: 1.7;
+              "
+            >
+              上傳圖片建立風格功能需要 Anthropic API Key。<br />
+              取得方式：前往
+              <a
+                href="https://console.anthropic.com/settings/keys"
+                target="_blank"
+                style="color: var(--accent)"
+                >console.anthropic.com</a
+              >
+              → API Keys → Create Key
+            </div>
+            <div class="form-group">
+              <div class="form-label">Anthropic API Key</div>
+              <div style="position: relative">
+                <input
+                  class="form-input"
+                  id="s-apikey"
+                  type="password"
+                  placeholder="sk-ant-api03-..."
+                  style="width: 100%; padding-right: 80px"
+                />
+                <button
+                  onclick="toggleApiKeyVisibility()"
+                  style="
+                    position: absolute;
+                    right: 8px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    background: none;
+                    border: none;
+                    color: var(--muted);
+                    cursor: pointer;
+                    font-size: 12px;
+                  "
+                  id="apikey-toggle"
+                >
+                  顯示
+                </button>
+              </div>
+              <div
+                style="font-size: 11px; color: var(--muted); margin-top: 5px"
+              >
+                🔒 只存在你的瀏覽器本地，不會傳送到任何伺服器
+              </div>
+            </div>
+          </div>
+
+          <button class="save-btn" onclick="saveSettings()">儲存設定</button>
+        </div>
+      </main>
     </div>
 
-    <!-- ── View: Templates ── -->
-    <div class="view" id="view-templates">
-      <div class="page-header">
-        <div class="page-title">模板產生器</div>
-        <div class="page-desc">以目前使用中的風格，產生各格式的可用模板。</div>
-      </div>
+    <div class="toast" id="toast"></div>
 
-      <div class="format-tabs">
-        <div class="format-tab active" onclick="switchFormat('email', this)">📧 HTML Email</div>
-        <div class="format-tab" onclick="switchFormat('html', this)">🌐 HTML 網頁</div>
-        <div class="format-tab" onclick="switchFormat('markdown', this)">📝 Markdown</div>
-        <div class="format-tab" onclick="switchFormat('word', this)">📄 Word 指引</div>
-        <div class="format-tab" onclick="switchFormat('ppt', this)">📊 PPT 指引</div>
-      </div>
+    <script>
+      // ════════════════════════════════════════════
+      // STATE
+      // ════════════════════════════════════════════
+      const STORAGE_KEY = "julia_ds_v2";
+      let state = {
+        activeStyleId: "editorial",
+        userName: "Julia",
+        userTitle: "",
+        userEmail: "",
+        userWebsite: "",
+        emojiRule: "selective",
+        sigEmoji: "✍️",
+        theme: "dark",
+        apiKey: "",
+        styles: {},
+      };
+      let currentEmailSub = "general";
 
-      <!-- Email Sub-format selector (only shown when Email tab active) -->
-      <div class="email-subtabs" id="email-subtabs">
-        <div class="email-subtab active" data-sub="general" onclick="switchEmailSub('general',this)">📰 一般電子報</div>
-        <div class="email-subtab" data-sub="news" onclick="switchEmailSub('news',this)">🗞 新聞收集摘要</div>
-      </div>
+      // ════════════════════════════════════════════
+      // THEME
+      // ════════════════════════════════════════════
+      function setTheme(t, el) {
+        document.documentElement.setAttribute(
+          "data-theme",
+          t === "dark" ? "" : t,
+        );
+        if (t === "dark")
+          document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", t);
+        document
+          .querySelectorAll(".theme-btn")
+          .forEach((b) => b.classList.remove("active"));
+        if (el) el.classList.add("active");
+        state.theme = t;
+        saveState();
+      }
 
-      <div class="template-area">
-        <div class="template-toolbar">
-          <div class="template-toolbar-title" id="template-format-label">HTML Email 模板</div>
-          <button class="copy-btn" id="copy-btn" onclick="copyTemplate()">複製全部</button>
-        </div>
-        <div class="template-code" id="template-code"></div>
-      </div>
+      function applyTheme(t) {
+        if (!t || t === "dark")
+          document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", t);
+        document.querySelectorAll(".theme-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.t === (t || "dark"));
+        });
+      }
 
-      <div class="preview-frame" id="email-preview-frame" style="display:none">
-        <div class="preview-label">預覽效果</div>
-        <iframe id="preview-iframe" style="width:100%;height:500px;border:none;background:#fff;"></iframe>
-      </div>
-    </div>
-
-    <!-- ── View: Settings ── -->
-    <div class="view" id="view-settings">
-      <div class="page-header">
-        <div class="page-title">個人設定</div>
-        <div class="page-desc">設定你的基本資訊，所有模板將自動帶入。</div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-title">👤 品牌資訊</div>
-        <div class="form-row">
-          <div class="form-group">
-            <div class="form-label">名稱 / 品牌名</div>
-            <input class="form-input" id="s-name" placeholder="Julia" value="Julia">
-          </div>
-          <div class="form-group">
-            <div class="form-label">職稱 / 副標</div>
-            <input class="form-input" id="s-title" placeholder="Content Creator">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <div class="form-label">Email</div>
-            <input class="form-input" id="s-email" placeholder="julia@example.com">
-          </div>
-          <div class="form-group">
-            <div class="form-label">網站 / 連結</div>
-            <input class="form-input" id="s-website" placeholder="https://julia.com">
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-title">😊 Emoji 使用規則</div>
-        <div class="form-row">
-          <div class="form-group">
-            <div class="form-label">使用頻率</div>
-            <select class="form-input" id="s-emoji">
-              <option value="selective">只在重點處點綴使用（推薦）</option>
-              <option value="always">每個標題都加</option>
-              <option value="never">不使用 Emoji</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div class="form-label">簽名 Emoji</div>
-            <input class="form-input" id="s-sig-emoji" placeholder="✍️" value="✍️">
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-title">🤖 AI 圖片分析設定</div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7;">
-          上傳圖片建立風格功能需要 Anthropic API Key。<br>
-          取得方式：前往 <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--accent);">console.anthropic.com</a> → API Keys → Create Key
-        </div>
-        <div class="form-group">
-          <div class="form-label">Anthropic API Key</div>
-          <div style="position:relative;">
-            <input class="form-input" id="s-apikey" type="password" placeholder="sk-ant-api03-..." style="width:100%;padding-right:80px;">
-            <button onclick="toggleApiKeyVisibility()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;" id="apikey-toggle">顯示</button>
-          </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:5px;">🔒 只存在你的瀏覽器本地，不會傳送到任何伺服器</div>
-        </div>
-      </div>
-
-      <button class="save-btn" onclick="saveSettings()">儲存設定</button>
-    </div>
-
-  </main>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-// ════════════════════════════════════════════
-// STATE
-// ════════════════════════════════════════════
-const STORAGE_KEY = 'julia_ds_v2';
-let state = {
-  activeStyleId: 'editorial',
-  userName: 'Julia',
-  userTitle: '',
-  userEmail: '',
-  userWebsite: '',
-  emojiRule: 'selective',
-  sigEmoji: '✍️',
-  theme: 'dark',
-  apiKey: '',
-  styles: {}
-};
-let currentEmailSub = 'general';
-
-// ════════════════════════════════════════════
-// THEME
-// ════════════════════════════════════════════
-function setTheme(t, el) {
-  document.documentElement.setAttribute('data-theme', t === 'dark' ? '' : t);
-  if (t === 'dark') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
-  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-  if (el) el.classList.add('active');
-  state.theme = t;
-  saveState();
-}
-
-function applyTheme(t) {
-  if (!t || t === 'dark') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
-  document.querySelectorAll('.theme-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.t === (t || 'dark'));
-  });
-}
-
-// ════════════════════════════════════════════
-// BUILT-IN STYLES
-// ════════════════════════════════════════════
-const BUILTIN_STYLES = {
-  editorial: {
-    id: 'editorial',
-    name: '雜誌編輯風',
-    desc: '米白底黑字，紅色點綴，報刊質感。適合深度文章、知識型電子報。',
-    colors: ['#f9f5ee','#1a1a1a','#c0392b','#888888'],
-    colorNames: ['背景','文字','強調','次要'],
-    builtin: true,
-    previewHtml: `
+      // ════════════════════════════════════════════
+      // BUILT-IN STYLES
+      // ════════════════════════════════════════════
+      const BUILTIN_STYLES = {
+        editorial: {
+          id: "editorial",
+          name: "雜誌編輯風",
+          desc: "米白底黑字，紅色點綴，報刊質感。適合深度文章、知識型電子報。",
+          colors: ["#f9f5ee", "#1a1a1a", "#c0392b", "#888888"],
+          colorNames: ["背景", "文字", "強調", "次要"],
+          builtin: true,
+          previewHtml: `
       <div style="background:#f9f5ee;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-family:'Playfair Display',serif;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div style="font-size:17px;font-weight:900;color:#1a1a1a;letter-spacing:-0.5px;">THE DIGEST</div>
@@ -796,16 +1659,16 @@ const BUILTIN_STYLES = {
         <div style="height:2px;background:#1a1a1a;"></div>
         <div style="font-size:16px;font-weight:700;color:#1a1a1a;line-height:1.25;">深度觀察：值得關注的<br>五個設計趨勢</div>
         <div style="font-size:11px;color:#555;border-left:3px solid #c0392b;padding-left:9px;">精選內容，每週送達你的信箱。</div>
-      </div>`
-  },
-  corporate: {
-    id: 'corporate',
-    name: '企業簡潔風',
-    desc: '深藍白底，清晰層級，專業可信。適合企業報告、B2B 溝通。',
-    colors: ['#ffffff','#1e3a8a','#2563eb','#64748b'],
-    colorNames: ['背景','深藍','主色','次要'],
-    builtin: true,
-    previewHtml: `
+      </div>`,
+        },
+        corporate: {
+          id: "corporate",
+          name: "企業簡潔風",
+          desc: "深藍白底，清晰層級，專業可信。適合企業報告、B2B 溝通。",
+          colors: ["#ffffff", "#1e3a8a", "#2563eb", "#64748b"],
+          colorNames: ["背景", "深藍", "主色", "次要"],
+          builtin: true,
+          previewHtml: `
       <div style="background:#fff;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;font-family:sans-serif;">
         <div style="display:flex;align-items:center;gap:8px;">
           <div style="width:24px;height:24px;background:#1e3a8a;border-radius:5px;"></div>
@@ -815,16 +1678,16 @@ const BUILTIN_STYLES = {
         <div style="height:2px;background:#2563eb;width:36px;"></div>
         <div style="font-size:11px;color:#555;line-height:1.6;">本季業績超出目標 12%，主要動能來自亞太市場擴展。</div>
         <div style="background:#2563eb;color:#fff;padding:5px 14px;border-radius:4px;font-size:10px;font-weight:600;width:fit-content;">查看完整報告 →</div>
-      </div>`
-  },
-  warm: {
-    id: 'warm',
-    name: '活潑暖色風',
-    desc: '橘色系搭配米白，活力帶溫度。適合品牌電子報、行銷推廣。',
-    colors: ['#fff7ed','#431407','#ea580c','#fed7aa'],
-    colorNames: ['背景','深色','主橘','淺橘'],
-    builtin: true,
-    previewHtml: `
+      </div>`,
+        },
+        warm: {
+          id: "warm",
+          name: "活潑暖色風",
+          desc: "橘色系搭配米白，活力帶溫度。適合品牌電子報、行銷推廣。",
+          colors: ["#fff7ed", "#431407", "#ea580c", "#fed7aa"],
+          colorNames: ["背景", "深色", "主橘", "淺橘"],
+          builtin: true,
+          previewHtml: `
       <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;">
         <div style="background:#ea580c;color:#fff;font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;width:fit-content;">🔥 本週精選</div>
         <div style="font-size:16px;font-weight:700;color:#431407;font-family:'Playfair Display',serif;">打造有溫度的品牌體驗</div>
@@ -845,31 +1708,31 @@ const BUILTIN_STYLES = {
             <div style="font-size:13px;font-weight:700;color:#431407;">+32%</div>
           </div>
         </div>
-      </div>`
-  },
-  luxury: {
-    id: 'luxury',
-    name: '高端奢華風',
-    desc: '黑金配色，纖細排版，沉穩貴氣。適合精品、高端服務。',
-    colors: ['#0a0a0a','#f5f0e8','#d4af37','#2a2a2a'],
-    colorNames: ['背景','文字','金色','邊框'],
-    builtin: true,
-    previewHtml: `
+      </div>`,
+        },
+        luxury: {
+          id: "luxury",
+          name: "高端奢華風",
+          desc: "黑金配色，纖細排版，沉穩貴氣。適合精品、高端服務。",
+          colors: ["#0a0a0a", "#f5f0e8", "#d4af37", "#2a2a2a"],
+          colorNames: ["背景", "文字", "金色", "邊框"],
+          builtin: true,
+          previewHtml: `
       <div style="background:#0a0a0a;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;">
         <div style="width:60px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
         <div style="font-size:9px;letter-spacing:5px;text-transform:uppercase;color:#d4af37;">Exclusive</div>
         <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#f5f0e8;letter-spacing:1px;line-height:1.2;">致臻之選<br>無可比擬</div>
         <div style="width:60px;height:1px;background:linear-gradient(90deg,transparent,#d4af37,transparent);"></div>
-      </div>`
-  },
-  tech: {
-    id: 'tech',
-    name: '科技數據風',
-    desc: '深底藍綠螢光，數據視覺化感強。適合科技產品、AI 服務。',
-    colors: ['#020b14','#e0f7ff','#00d4ff','#0066ff'],
-    colorNames: ['背景','文字','青藍','深藍'],
-    builtin: true,
-    previewHtml: `
+      </div>`,
+        },
+        tech: {
+          id: "tech",
+          name: "科技數據風",
+          desc: "深底藍綠螢光，數據視覺化感強。適合科技產品、AI 服務。",
+          colors: ["#020b14", "#e0f7ff", "#00d4ff", "#0066ff"],
+          colorNames: ["背景", "文字", "青藍", "深藍"],
+          builtin: true,
+          previewHtml: `
       <div style="background:#020b14;padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative;overflow:hidden;">
         <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,0.05)1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.05)1px,transparent 1px);background-size:22px 22px;"></div>
         <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#00d4ff;letter-spacing:2px;position:relative;">SYSTEM REPORT</div>
@@ -884,16 +1747,16 @@ const BUILTIN_STYLES = {
             <div style="font-size:8px;color:#4a8fa0;">筆數</div>
           </div>
         </div>
-      </div>`
-  },
-  pastel: {
-    id: 'pastel',
-    name: '柔和粉彩風',
-    desc: '紫粉綠柔色系，圓潤版型，溫柔氛圍。適合個人品牌、創作者。',
-    colors: ['#fdf4ff','#1e1b4b','#7c3aed','#f0fdf4'],
-    colorNames: ['背景','深色','紫色','綠底'],
-    builtin: true,
-    previewHtml: `
+      </div>`,
+        },
+        pastel: {
+          id: "pastel",
+          name: "柔和粉彩風",
+          desc: "紫粉綠柔色系，圓潤版型，溫柔氛圍。適合個人品牌、創作者。",
+          colors: ["#fdf4ff", "#1e1b4b", "#7c3aed", "#f0fdf4"],
+          colorNames: ["背景", "深色", "紫色", "綠底"],
+          builtin: true,
+          previewHtml: `
       <div style="background:linear-gradient(135deg,#fdf4ff,#f0f4ff,#f0fdf4);padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px;">
         <div style="display:inline-flex;align-items:center;gap:5px;background:#ede9fe;border-radius:20px;padding:4px 12px;width:fit-content;">
           <div style="width:6px;height:6px;border-radius:50%;background:#7c3aed;"></div>
@@ -905,210 +1768,281 @@ const BUILTIN_STYLES = {
           <div style="background:#dcfce7;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">🌱</div>
           <div style="background:#fce7f3;border-radius:9px;padding:9px 10px;flex:1;text-align:center;font-size:18px;">🌸</div>
         </div>
-      </div>`
-  }
-};
+      </div>`,
+        },
+      };
 
-// ════════════════════════════════════════════
-// STORAGE
-// ════════════════════════════════════════════
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw);
-      ['activeStyleId','userName','userTitle','userEmail','userWebsite','emojiRule','sigEmoji','theme','apiKey'].forEach(k => {
-        if (saved[k] !== undefined) state[k] = saved[k];
-      });
-      state.styles = { ...BUILTIN_STYLES, ...(saved.customStyles || {}) };
-    } else {
-      state.styles = { ...BUILTIN_STYLES };
-    }
-  } catch(e) {
-    state.styles = { ...BUILTIN_STYLES };
-  }
-  applyTheme(state.theme || 'dark');
-  renderAll();
-}
+      // ════════════════════════════════════════════
+      // STORAGE
+      // ════════════════════════════════════════════
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            [
+              "activeStyleId",
+              "userName",
+              "userTitle",
+              "userEmail",
+              "userWebsite",
+              "emojiRule",
+              "sigEmoji",
+              "theme",
+              "apiKey",
+            ].forEach((k) => {
+              if (saved[k] !== undefined) state[k] = saved[k];
+            });
+            state.styles = { ...BUILTIN_STYLES, ...(saved.customStyles || {}) };
+          } else {
+            state.styles = { ...BUILTIN_STYLES };
+          }
+        } catch (e) {
+          state.styles = { ...BUILTIN_STYLES };
+        }
+        applyTheme(state.theme || "dark");
+        renderAll();
+      }
 
-function saveState() {
-  // Only persist custom styles — builtin are rebuilt from code every time
-  const customStyles = {};
-  Object.entries(state.styles).forEach(([k, v]) => {
-    if (!v.builtin) customStyles[k] = v;
-  });
-  const toSave = {
-    activeStyleId: state.activeStyleId,
-    userName: state.userName,
-    userTitle: state.userTitle,
-    userEmail: state.userEmail,
-    userWebsite: state.userWebsite,
-    emojiRule: state.emojiRule,
-    sigEmoji: state.sigEmoji,
-    theme: state.theme,
-    apiKey: state.apiKey || '',
-    customStyles
-  };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-  } catch(e) { console.warn('localStorage save failed', e); }
-}
+      function saveState() {
+        // Only persist custom styles — builtin are rebuilt from code every time
+        const customStyles = {};
+        Object.entries(state.styles).forEach(([k, v]) => {
+          if (!v.builtin) customStyles[k] = v;
+        });
+        const toSave = {
+          activeStyleId: state.activeStyleId,
+          userName: state.userName,
+          userTitle: state.userTitle,
+          userEmail: state.userEmail,
+          userWebsite: state.userWebsite,
+          emojiRule: state.emojiRule,
+          sigEmoji: state.sigEmoji,
+          theme: state.theme,
+          apiKey: state.apiKey || "",
+          customStyles,
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (e) {
+          console.warn("localStorage save failed", e);
+        }
+      }
 
-// ════════════════════════════════════════════
-// RENDER
-// ════════════════════════════════════════════
-function renderAll() {
-  renderSidebar();
-  renderStylesGrid();
-  renderTemplate();
-  loadSettings();
-}
+      // ════════════════════════════════════════════
+      // RENDER
+      // ════════════════════════════════════════════
+      function renderAll() {
+        renderSidebar();
+        renderStylesGrid();
+        renderTemplate();
+        loadSettings();
+      }
 
-function renderSidebar() {
-  const style = state.styles[state.activeStyleId];
-  if (!style) return;
-  document.getElementById('sidebar-style-name').textContent = style.name;
-  const colorsEl = document.getElementById('sidebar-colors');
-  colorsEl.innerHTML = style.colors.map(c =>
-    `<div class="color-dot" style="background:${c}" title="${c}"></div>`
-  ).join('');
-}
+      function renderSidebar() {
+        const style = state.styles[state.activeStyleId];
+        if (!style) return;
+        document.getElementById("sidebar-style-name").textContent = style.name;
+        const colorsEl = document.getElementById("sidebar-colors");
+        colorsEl.innerHTML = style.colors
+          .map(
+            (c) =>
+              `<div class="color-dot" style="background:${c}" title="${c}"></div>`,
+          )
+          .join("");
+      }
 
-function renderStylesGrid() {
-  const grid = document.getElementById('styles-grid');
-  const styles = Object.values(state.styles);
-  grid.innerHTML = styles.map(s => `
-    <div class="style-card ${s.id === state.activeStyleId ? 'active-card' : ''}" id="card-${s.id}">
+      function renderStylesGrid() {
+        const grid = document.getElementById("styles-grid");
+        const styles = Object.values(state.styles);
+        grid.innerHTML = styles
+          .map(
+            (s) => `
+    <div class="style-card ${s.id === state.activeStyleId ? "active-card" : ""}" id="card-${s.id}">
       <div class="active-badge">使用中</div>
       <div class="card-preview">${s.previewHtml || `<div style="height:160px;background:${s.colors[0]};display:flex;align-items:center;justify-content:center;color:${s.colors[1]};font-size:20px;font-weight:700;">${s.name}</div>`}</div>
       <div class="card-info">
         <div class="card-style-name" style="color:${s.colors[2] || s.colors[1]}">${s.name}</div>
         <div class="card-style-desc">${s.desc}</div>
         <div class="card-colors">
-          ${s.colors.map((c,i) => `<div class="card-color" style="background:${c}" title="${s.colorNames?.[i]||c}"></div>`).join('')}
-          <span style="font-size:11px;color:var(--muted);margin-left:4px;">${(s.colorNames||[]).join(' · ')}</span>
+          ${s.colors.map((c, i) => `<div class="card-color" style="background:${c}" title="${s.colorNames?.[i] || c}"></div>`).join("")}
+          <span style="font-size:11px;color:var(--muted);margin-left:4px;">${(s.colorNames || []).join(" · ")}</span>
         </div>
         <div class="card-actions">
           <button class="btn-sm btn-primary card-use-btn" data-id="${s.id}">設為使用中</button>
-          ${!s.builtin ? `<button class="btn-sm btn-danger card-del-btn" data-id="${s.id}">刪除</button>` : ''}
+          ${!s.builtin ? `<button class="btn-sm btn-danger card-del-btn" data-id="${s.id}">刪除</button>` : ""}
         </div>
       </div>
-    </div>`).join('');
+    </div>`,
+          )
+          .join("");
 
-  // Attach events via delegation (avoids all quote-escaping issues with dynamic IDs)
-  grid.querySelectorAll('.card-use-btn').forEach(btn => {
-    btn.addEventListener('click', () => setActiveStyle(btn.dataset.id));
-  });
-  grid.querySelectorAll('.card-del-btn').forEach(btn => {
-    btn.addEventListener('click', () => deleteStyle(btn.dataset.id));
-  });
-}
+        // Attach events via delegation (avoids all quote-escaping issues with dynamic IDs)
+        grid.querySelectorAll(".card-use-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setActiveStyle(btn.dataset.id));
+        });
+        grid.querySelectorAll(".card-del-btn").forEach((btn) => {
+          btn.addEventListener("click", () => deleteStyle(btn.dataset.id));
+        });
+      }
 
-// ════════════════════════════════════════════
-// STYLE ACTIONS
-// ════════════════════════════════════════════
-function setActiveStyle(id) {
-  state.activeStyleId = id;
-  saveState();
-  renderSidebar();
-  renderStylesGrid();
-  renderTemplate();
-  showToast(`✅ 已切換至「${state.styles[id].name}」`);
-}
+      // ════════════════════════════════════════════
+      // STYLE ACTIONS
+      // ════════════════════════════════════════════
+      function setActiveStyle(id) {
+        state.activeStyleId = id;
+        saveState();
+        renderSidebar();
+        renderStylesGrid();
+        renderTemplate();
+        showToast(`✅ 已切換至「${state.styles[id].name}」`);
+      }
 
-function deleteStyle(id) {
-  const style = state.styles[id];
-  if (!style) { showToast('⚠️ 找不到此風格'); return; }
-  if (style.builtin) { showToast('⚠️ 內建風格無法刪除'); return; }
-  if (!confirm('確定要刪除「' + style.name + '」嗎？')) return;
-  delete state.styles[id];
-  if (state.activeStyleId === id) state.activeStyleId = 'editorial';
-  saveState();
-  // Verify it was actually removed
-  const check = localStorage.getItem(STORAGE_KEY);
-  if (check) {
-    const parsed = JSON.parse(check);
-    if (parsed.customStyles && parsed.customStyles[id]) {
-      delete parsed.customStyles[id];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    }
-  }
-  renderAll();
-  showToast('🗑 已刪除風格');
-}
+      function deleteStyle(id) {
+        const style = state.styles[id];
+        if (!style) {
+          showToast("⚠️ 找不到此風格");
+          return;
+        }
+        if (style.builtin) {
+          showToast("⚠️ 內建風格無法刪除");
+          return;
+        }
+        if (!confirm("確定要刪除「" + style.name + "」嗎？")) return;
+        delete state.styles[id];
+        if (state.activeStyleId === id) state.activeStyleId = "editorial";
+        saveState();
+        // Verify it was actually removed
+        const check = localStorage.getItem(STORAGE_KEY);
+        if (check) {
+          const parsed = JSON.parse(check);
+          if (parsed.customStyles && parsed.customStyles[id]) {
+            delete parsed.customStyles[id];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          }
+        }
+        renderAll();
+        showToast("🗑 已刪除風格");
+      }
 
-// ════════════════════════════════════════════
-// TEMPLATE GENERATOR
-// ════════════════════════════════════════════
-let currentFormat = 'email';
+      // ════════════════════════════════════════════
+      // TEMPLATE GENERATOR
+      // ════════════════════════════════════════════
+      let currentFormat = "email";
 
-function switchFormat(fmt, el) {
-  currentFormat = fmt;
-  document.querySelectorAll('.format-tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  // Show/hide email subtabs
-  const subtabs = document.getElementById('email-subtabs');
-  subtabs.style.display = fmt === 'email' ? 'flex' : 'none';
-  renderTemplate();
-}
+      function switchFormat(fmt, el) {
+        currentFormat = fmt;
+        document
+          .querySelectorAll(".format-tab")
+          .forEach((t) => t.classList.remove("active"));
+        el.classList.add("active");
+        // Show/hide email subtabs
+        const subtabs = document.getElementById("email-subtabs");
+        subtabs.style.display = fmt === "email" ? "flex" : "none";
+        renderTemplate();
+      }
 
-function switchEmailSub(sub, el) {
-  currentEmailSub = sub;
-  document.querySelectorAll('.email-subtab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  renderTemplate();
-}
+      function switchEmailSub(sub, el) {
+        currentEmailSub = sub;
+        document
+          .querySelectorAll(".email-subtab")
+          .forEach((t) => t.classList.remove("active"));
+        el.classList.add("active");
+        renderTemplate();
+      }
 
-function renderTemplate() {
-  const s = state.styles[state.activeStyleId];
-  if (!s) return;
-  const u = state;
-  const sigEmoji = u.sigEmoji || '✍️';
+      function generateCompactGuide(s, format, sub) {
+        const [bg, text, accent, muted] = s.colors;
+        if (format === "email") {
+          const label = sub === "news" ? "新聞收集摘要 Email" : "HTML Email";
+          return `【${label} 設計指引】
+Header:背景 ${bg},底部 3px 紅線 ${accent}
+標題字體:Georgia,28px,粗體,行距 1.25
+內文:14px,行距 1.9,顏色 ${text}
+強調色塊:左側 3px 紅線,內距 14px
+CTA 按鈕:背景 ${accent},白字,5px 圓角`;
+        } else if (format === "html") {
+          return `【HTML 網頁設計指引】
+Header:背景 ${bg},底部 3px 線 ${accent}
+標題字體:Georgia,38px,粗體,行距 1.2
+內文:16px,行距 1.8,顏色 ${text}
+強調色塊:左側 3px 線 ${accent},內距 14px
+按鈕:背景 ${accent},白字,5px 圓角`;
+        } else if (format === "markdown") {
+          return `【Markdown 設計指引】
+H1:# 開頭,最大字體,行距 1.5
+H2:## 開頭,底部分隔線 ---
+內文:正常大小,行距 1.8
+引用:> 開頭,斜體,左側線 ${accent}
+強調:粗體 **文字**,強調色 ${accent}`;
+        } else if (format === "word") {
+          return `【Word 設計指引】
+H1:24pt,粗體,顏色 ${text},段後 12pt
+H2:16pt,粗體,顏色 ${accent},段後 8pt
+內文:11pt,1.5 倍行距,顏色 ${text}
+引用區塊:左側框線 ${accent},縮排 1cm
+頁面邊距:上下 2.5cm,左右 3cm`;
+        } else if (format === "ppt") {
+          return `【PPT 設計指引】
+投影片尺寸:16:9,1920×1080px
+大標題:48pt,粗體,顏色 ${text}
+章節標題:28pt,粗體,顏色 ${accent}
+內文條列:18pt,顏色 ${text}
+強調數據:64pt,顏色 ${accent}`;
+        }
+        return "";
+      }
 
-  const labels = {
-    email: currentEmailSub === 'news' ? '🗞 新聞收集摘要 Email 模板' : '📧 一般電子報 Email 模板',
-    html: 'HTML 網頁模板',
-    markdown: 'Markdown 模板',
-    word: 'Word 設計指引',
-    ppt: 'PPT 設計指引'
-  };
-  document.getElementById('template-format-label').textContent = labels[currentFormat];
+      function renderTemplate() {
+        const s = state.styles[state.activeStyleId];
+        if (!s) return;
+        const u = state;
+        const sigEmoji = u.sigEmoji || "✍️";
 
-  let code = '';
-  const frame = document.getElementById('email-preview-frame');
-  const iframe = document.getElementById('preview-iframe');
+        const labels = {
+          email:
+            currentEmailSub === "news"
+              ? "🗞 新聞收集摘要 Email 模板"
+              : "📧 一般電子報 Email 模板",
+          html: "HTML 網頁模板",
+          markdown: "Markdown 模板",
+          word: "Word 設計指引",
+          ppt: "PPT 設計指引",
+        };
+        document.getElementById("template-format-label").textContent =
+          labels[currentFormat];
 
-  if (currentFormat === 'email') {
-    if (currentEmailSub === 'news') {
-      code = generateNewsDigestEmail(s, u, sigEmoji);
-    } else {
-      code = generateEmailTemplate(s, u, sigEmoji);
-    }
-    frame.style.display = 'block';
-    iframe.srcdoc = code;
-  } else if (currentFormat === 'html') {
-    code = generateHTMLTemplate(s, u, sigEmoji);
-    frame.style.display = 'block';
-    iframe.srcdoc = code;
-  } else if (currentFormat === 'markdown') {
-    code = generateMarkdownTemplate(s, u, sigEmoji);
-    frame.style.display = 'none';
-  } else if (currentFormat === 'word') {
-    code = generateWordGuide(s, u);
-    frame.style.display = 'none';
-  } else if (currentFormat === 'ppt') {
-    code = generatePPTGuide(s, u);
-    frame.style.display = 'none';
-  }
+        const frame = document.getElementById("email-preview-frame");
+        const iframe = document.getElementById("preview-iframe");
 
-  document.getElementById('template-code').textContent = code;
-}
+        // 顯示緊湊設計指引於 code 區
+        document.getElementById("template-code").textContent =
+          generateCompactGuide(s, currentFormat, currentEmailSub);
 
-function generateNewsDigestEmail(s, u, emoji) {
-  const [bg, text, accent, muted] = s.colors;
-  const name = u.userName || 'Julia';
-  const today = new Date().toLocaleDateString('zh-TW', { year:'numeric', month:'long', day:'numeric' });
-  return `<!DOCTYPE html>
+        if (currentFormat === "email") {
+          const htmlCode =
+            currentEmailSub === "news"
+              ? generateNewsDigestEmail(s, u, sigEmoji)
+              : generateEmailTemplate(s, u, sigEmoji);
+          frame.style.display = "block";
+          iframe.srcdoc = htmlCode;
+        } else if (currentFormat === "html") {
+          frame.style.display = "block";
+          iframe.srcdoc = generateHTMLTemplate(s, u, sigEmoji);
+        } else {
+          frame.style.display = "none";
+        }
+      }
+
+      function generateNewsDigestEmail(s, u, emoji) {
+        const [bg, text, accent, muted] = s.colors;
+        const name = u.userName || "Julia";
+        const today = new Date().toLocaleDateString("zh-TW", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        return `<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
@@ -1354,9 +2288,9 @@ function generateNewsDigestEmail(s, u, emoji) {
   <!-- ── FOOTER ── -->
   <tr>
     <td style="background:${text};padding:20px 36px;text-align:center;">
-      <div style="font-size:13px;color:${bg};font-weight:600;">${emoji} ${name}${u.userTitle ? ' · ' + u.userTitle : ''}</div>
-      ${u.userEmail ? `<div style="font-size:11px;color:${bg};opacity:0.6;margin-top:5px;">${u.userEmail}</div>` : ''}
-      ${u.userWebsite ? `<div style="margin-top:8px;"><a href="${u.userWebsite}" style="font-size:11px;color:${accent === bg ? '#aaa' : accent};text-decoration:none;">${u.userWebsite}</a></div>` : ''}
+      <div style="font-size:13px;color:${bg};font-weight:600;">${emoji} ${name}${u.userTitle ? " · " + u.userTitle : ""}</div>
+      ${u.userEmail ? `<div style="font-size:11px;color:${bg};opacity:0.6;margin-top:5px;">${u.userEmail}</div>` : ""}
+      ${u.userWebsite ? `<div style="margin-top:8px;"><a href="${u.userWebsite}" style="font-size:11px;color:${accent === bg ? "#aaa" : accent};text-decoration:none;">${u.userWebsite}</a></div>` : ""}
       <div style="font-size:10px;color:${bg};opacity:0.4;margin-top:12px;letter-spacing:1px;">如不想繼續收到此信件，請點此 <a href="#" style="color:${bg};opacity:0.5;">取消訂閱</a></div>
     </td>
   </tr>
@@ -1366,16 +2300,16 @@ function generateNewsDigestEmail(s, u, emoji) {
 </table>
 </body>
 </html>`;
-}
+      }
 
-function generateEmailTemplate(s, u, emoji) {
-  const [bg, text, accent, muted] = s.colors;
-  return `<!DOCTYPE html>
+      function generateEmailTemplate(s, u, emoji) {
+        const [bg, text, accent, muted] = s.colors;
+        return `<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${u.userName || 'Julia'} | 電子報</title>
+<title>${u.userName || "Julia"} | 電子報</title>
 </head>
 <body style="margin:0;padding:0;background:#f0ece4;font-family:'Helvetica Neue',Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0">
@@ -1385,8 +2319,8 @@ function generateEmailTemplate(s, u, emoji) {
   <!-- Header -->
   <tr>
     <td style="background:${bg};padding:28px 36px 20px;border-bottom:3px solid ${accent};">
-      <div style="font-family:'Georgia',serif;font-size:22px;font-weight:700;color:${text};">${u.userName || 'Julia'}</div>
-      <div style="font-size:10px;color:${muted};letter-spacing:3px;text-transform:uppercase;margin-top:2px;">${u.userTitle || 'Newsletter'}</div>
+      <div style="font-family:'Georgia',serif;font-size:22px;font-weight:700;color:${text};">${u.userName || "Julia"}</div>
+      <div style="font-size:10px;color:${muted};letter-spacing:3px;text-transform:uppercase;margin-top:2px;">${u.userTitle || "Newsletter"}</div>
     </td>
   </tr>
 
@@ -1436,9 +2370,9 @@ function generateEmailTemplate(s, u, emoji) {
   <!-- Footer -->
   <tr>
     <td style="background:${text};padding:20px 36px;text-align:center;">
-      <div style="font-size:12px;color:${bg};opacity:0.8;">${emoji} ${u.userName || 'Julia'}${u.userTitle ? ' · '+u.userTitle : ''}</div>
-      ${u.userEmail ? `<div style="font-size:11px;color:${bg};opacity:0.5;margin-top:4px;">${u.userEmail}</div>` : ''}
-      ${u.userWebsite ? `<div style="margin-top:8px;"><a href="${u.userWebsite}" style="font-size:11px;color:${accent};text-decoration:none;">${u.userWebsite}</a></div>` : ''}
+      <div style="font-size:12px;color:${bg};opacity:0.8;">${emoji} ${u.userName || "Julia"}${u.userTitle ? " · " + u.userTitle : ""}</div>
+      ${u.userEmail ? `<div style="font-size:11px;color:${bg};opacity:0.5;margin-top:4px;">${u.userEmail}</div>` : ""}
+      ${u.userWebsite ? `<div style="margin-top:8px;"><a href="${u.userWebsite}" style="font-size:11px;color:${accent};text-decoration:none;">${u.userWebsite}</a></div>` : ""}
     </td>
   </tr>
 
@@ -1447,16 +2381,16 @@ function generateEmailTemplate(s, u, emoji) {
 </table>
 </body>
 </html>`;
-}
+      }
 
-function generateHTMLTemplate(s, u, emoji) {
-  const [bg, text, accent, muted] = s.colors;
-  return `<!DOCTYPE html>
+      function generateHTMLTemplate(s, u, emoji) {
+        const [bg, text, accent, muted] = s.colors;
+        return `<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${u.userName || 'Julia'}</title>
+<title>${u.userName || "Julia"}</title>
 <style>
   :root {
     --bg: ${bg};
@@ -1482,8 +2416,8 @@ function generateHTMLTemplate(s, u, emoji) {
 <body>
 <div class="container">
   <header>
-    <div class="brand">${u.userName || 'Julia'}</div>
-    <div class="brand-sub">${u.userTitle || 'Personal Site'}</div>
+    <div class="brand">${u.userName || "Julia"}</div>
+    <div class="brand-sub">${u.userTitle || "Personal Site"}</div>
   </header>
   <h1>在這裡寫下<br>你的頁面主標題</h1>
   <p class="deck">副標說明放在這裡，2-3 句話概述頁面內容。</p>
@@ -1492,27 +2426,27 @@ function generateHTMLTemplate(s, u, emoji) {
   <h2>第二個段落標題</h2>
   <p>第二段內容，繼續展開細節。</p>
   <a href="#" class="btn">行動按鈕 →</a>
-  <footer>${emoji} ${u.userName || 'Julia'}${u.userEmail ? ' · ' + u.userEmail : ''}${u.userWebsite ? ' · ' + u.userWebsite : ''}</footer>
+  <footer>${emoji} ${u.userName || "Julia"}${u.userEmail ? " · " + u.userEmail : ""}${u.userWebsite ? " · " + u.userWebsite : ""}</footer>
 </div>
 </body>
 </html>`;
-}
+      }
 
-function generateMarkdownTemplate(s, u, emoji) {
-  return `---
+      function generateMarkdownTemplate(s, u, emoji) {
+        return `---
 title: 文章標題
-author: ${u.userName || 'Julia'}
-date: ${new Date().toISOString().slice(0,10)}
+author: ${u.userName || "Julia"}
+date: ${new Date().toISOString().slice(0, 10)}
 tags: [標籤1, 標籤2]
 ---
 
 # 文章主標題
 
-> 副標摘要放在這裡，簡短說明本文重點。${u.emojiRule !== 'never' ? ' ✍️' : ''}
+> 副標摘要放在這裡，簡短說明本文重點。${u.emojiRule !== "never" ? " ✍️" : ""}
 
 ---
 
-## 第一個段落標題${u.emojiRule === 'always' ? ' 📌' : ''}
+## 第一個段落標題${u.emojiRule === "always" ? " 📌" : ""}
 
 正文內容從這裡開始。這是第一段，介紹主題。
 
@@ -1520,7 +2454,7 @@ tags: [標籤1, 標籤2]
 
 ---
 
-## 重點整理${u.emojiRule === 'always' ? ' 💡' : ''}
+## 重點整理${u.emojiRule === "always" ? " 💡" : ""}
 
 - 第一個重要觀點
 - 第二個重要觀點  
@@ -1528,7 +2462,7 @@ tags: [標籤1, 標籤2]
 
 ---
 
-## 第二個段落標題${u.emojiRule === 'always' ? ' 🔍' : ''}
+## 第二個段落標題${u.emojiRule === "always" ? " 🔍" : ""}
 
 繼續你的內容...
 
@@ -1538,14 +2472,14 @@ tags: [標籤1, 標籤2]
 
 ---
 
-*${emoji} ${u.userName || 'Julia'}${u.userTitle ? ' · ' + u.userTitle : ''}*  
-${u.userWebsite ? `*${u.userWebsite}*` : ''}`;
-}
+*${emoji} ${u.userName || "Julia"}${u.userTitle ? " · " + u.userTitle : ""}*  
+${u.userWebsite ? `*${u.userWebsite}*` : ""}`;
+      }
 
-function generateWordGuide(s, u) {
-  const [bg, text, accent, muted] = s.colors;
-  return `══════════════════════════════════════
-  Word 文件設計規格 — ${u.userName || 'Julia'} · ${s.name}
+      function generateWordGuide(s, u) {
+        const [bg, text, accent, muted] = s.colors;
+        return `══════════════════════════════════════
+  Word 文件設計規格 — ${u.userName || "Julia"} · ${s.name}
 ══════════════════════════════════════
 
 【色彩系統】
@@ -1568,20 +2502,20 @@ function generateWordGuide(s, u) {
 
 【版型設定】
   頁面邊距：上下 2.5cm，左右 3cm
-  頁首：左側品牌名「${u.userName || 'Julia'}」，右側頁碼
-  頁尾：${u.userEmail || '聯絡信箱'} · ${u.userWebsite || '網站網址'}
+  頁首：左側品牌名「${u.userName || "Julia"}」，右側頁碼
+  頁尾：${u.userEmail || "聯絡信箱"} · ${u.userWebsite || "網站網址"}
 
 【重複元素規則】
   • 每個大章節標題上方加一條 ${accent} 色橫線（寬度：頁面全寬，高度：2pt）
   • 重點引用方塊：左側框線色 ${accent}，背景色淺化版本
   • 表格標題列背景：${accent}，文字色白色
-  • Emoji 使用：${u.emojiRule === 'always' ? '每個標題都加' : u.emojiRule === 'never' ? '不使用' : '只在重點處點綴'}`;
-}
+  • Emoji 使用：${u.emojiRule === "always" ? "每個標題都加" : u.emojiRule === "never" ? "不使用" : "只在重點處點綴"}`;
+      }
 
-function generatePPTGuide(s, u) {
-  const [bg, text, accent, muted] = s.colors;
-  return `══════════════════════════════════════
-  PowerPoint 設計規格 — ${u.userName || 'Julia'} · ${s.name}
+      function generatePPTGuide(s, u) {
+        const [bg, text, accent, muted] = s.colors;
+        return `══════════════════════════════════════
+  PowerPoint 設計規格 — ${u.userName || "Julia"} · ${s.name}
 ══════════════════════════════════════
 
 【投影片尺寸】
@@ -1603,7 +2537,7 @@ function generatePPTGuide(s, u) {
   封面頁：左對齊，品牌名上方加 ${accent} 色橫線
   內容頁：左側 1/3 為標題區（背景 ${accent}），右側 2/3 為內容
   數據頁：大數字 64pt ${accent} 色，說明 16pt ${muted} 色
-  結尾頁：居中，${u.userName || 'Julia'} + 聯絡資訊
+  結尾頁：居中，${u.userName || "Julia"} + 聯絡資訊
 
 【動畫建議】
   進場：Fade In（淡入），時間 0.4s
@@ -1611,136 +2545,162 @@ function generatePPTGuide(s, u) {
   禁用：旋轉、彈跳等誇張動畫
 
 【每頁固定元素】
-  左下角：${u.userName || 'Julia'} · ${new Date().getFullYear()}
+  左下角：${u.userName || "Julia"} · ${new Date().getFullYear()}
   右下角：頁碼（數字形式）
   頁首：細線（顏色 ${accent}，高度 3px）
 
 【Emoji 使用】
-  ${u.emojiRule === 'always' ? '每個項目標題前加對應 Emoji' : u.emojiRule === 'never' ? '不使用 Emoji，保持純文字專業感' : '僅在封面或重點強調頁面使用 Emoji'}`;
-}
+  ${u.emojiRule === "always" ? "每個項目標題前加對應 Emoji" : u.emojiRule === "never" ? "不使用 Emoji，保持純文字專業感" : "僅在封面或重點強調頁面使用 Emoji"}`;
+      }
 
-// ════════════════════════════════════════════
-// IMAGE UPLOAD & AI ANALYSIS (multi-image)
-// ════════════════════════════════════════════
-let generatedStyle = null;
-let uploadedImages = []; // [{src, type, name}]
+      // ════════════════════════════════════════════
+      // IMAGE UPLOAD & AI ANALYSIS (multi-image)
+      // ════════════════════════════════════════════
+      let generatedStyle = null;
+      let uploadedImages = []; // [{src, type, name}]
 
-function handleFileSelect(e) {
-  const files = Array.from(e.target.files);
-  addFiles(files);
-  e.target.value = ''; // allow re-selecting same files
-}
+      function handleFileSelect(e) {
+        const files = Array.from(e.target.files);
+        addFiles(files);
+        e.target.value = ""; // allow re-selecting same files
+      }
 
-function addFiles(files) {
-  const remaining = 5 - uploadedImages.length;
-  const toAdd = files.slice(0, remaining);
-  toAdd.forEach(file => {
-    if (!file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      uploadedImages.push({ src: ev.target.result, type: file.type, name: file.name });
-      renderThumbnails();
-    };
-    reader.readAsDataURL(file);
-  });
-  if (files.length > remaining) showToast(`⚠️ 最多 5 張，已略過多餘圖片`);
-}
+      function addFiles(files) {
+        const remaining = 5 - uploadedImages.length;
+        const toAdd = files.slice(0, remaining);
+        toAdd.forEach((file) => {
+          if (!file.type.startsWith("image/")) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            uploadedImages.push({
+              src: ev.target.result,
+              type: file.type,
+              name: file.name,
+            });
+            renderThumbnails();
+          };
+          reader.readAsDataURL(file);
+        });
+        if (files.length > remaining) showToast(`⚠️ 最多 5 張，已略過多餘圖片`);
+      }
 
-function renderThumbnails() {
-  const zone = document.getElementById('upload-zone');
-  const previewsEl = document.getElementById('upload-previews');
-  const metaEl = document.getElementById('upload-meta');
-  const countEl = document.getElementById('upload-count');
-  const titleEl = document.getElementById('upload-title');
-  const descEl = document.getElementById('upload-desc');
-  const iconEl = document.getElementById('upload-icon');
+      function renderThumbnails() {
+        const zone = document.getElementById("upload-zone");
+        const previewsEl = document.getElementById("upload-previews");
+        const metaEl = document.getElementById("upload-meta");
+        const countEl = document.getElementById("upload-count");
+        const titleEl = document.getElementById("upload-title");
+        const descEl = document.getElementById("upload-desc");
+        const iconEl = document.getElementById("upload-icon");
 
-  if (uploadedImages.length === 0) {
-    previewsEl.style.display = 'none';
-    metaEl.style.display = 'none';
-    iconEl.style.display = '';
-    titleEl.style.display = '';
-    descEl.style.display = '';
-    zone.onclick = () => document.getElementById('file-input').click();
-    return;
-  }
+        if (uploadedImages.length === 0) {
+          previewsEl.style.display = "none";
+          metaEl.style.display = "none";
+          iconEl.style.display = "";
+          titleEl.style.display = "";
+          descEl.style.display = "";
+          zone.onclick = () => document.getElementById("file-input").click();
+          return;
+        }
 
-  // Hide default prompt, show thumbnails
-  iconEl.style.display = 'none';
-  titleEl.style.display = 'none';
-  descEl.style.display = 'none';
-  zone.onclick = null;
+        // Hide default prompt, show thumbnails
+        iconEl.style.display = "none";
+        titleEl.style.display = "none";
+        descEl.style.display = "none";
+        zone.onclick = null;
 
-  previewsEl.style.display = 'flex';
-  metaEl.style.display = 'flex';
-  countEl.textContent = `已選 ${uploadedImages.length} / 5 張`;
+        previewsEl.style.display = "flex";
+        metaEl.style.display = "flex";
+        countEl.textContent = `已選 ${uploadedImages.length} / 5 張`;
 
-  previewsEl.innerHTML = uploadedImages.map((img, i) => `
+        previewsEl.innerHTML =
+          uploadedImages
+            .map(
+              (img, i) => `
     <div class="thumb-wrap">
       <img src="${img.src}" alt="img${i}">
       <div class="thumb-remove" data-idx="${i}">✕</div>
-      <div class="thumb-label">${i+1}</div>
-    </div>`).join('') +
-    (uploadedImages.length < 5 ? `
+      <div class="thumb-label">${i + 1}</div>
+    </div>`,
+            )
+            .join("") +
+          (uploadedImages.length < 5
+            ? `
     <div class="thumb-add" onclick="document.getElementById('file-input').click()">
       <span style="font-size:20px;">＋</span>
       <span>新增</span>
-    </div>` : '');
+    </div>`
+            : "");
 
-  previewsEl.querySelectorAll('.thumb-remove').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      uploadedImages.splice(parseInt(btn.dataset.idx), 1);
-      renderThumbnails();
-    });
-  });
-}
+        previewsEl.querySelectorAll(".thumb-remove").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            uploadedImages.splice(parseInt(btn.dataset.idx), 1);
+            renderThumbnails();
+          });
+        });
+      }
 
-// Drag & drop
-const zone = document.getElementById('upload-zone');
-zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-zone.addEventListener('drop', e => {
-  e.preventDefault(); zone.classList.remove('drag-over');
-  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
-  if (files.length) addFiles(files);
-});
+      // Drag & drop
+      const zone = document.getElementById("upload-zone");
+      zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zone.classList.add("drag-over");
+      });
+      zone.addEventListener("dragleave", () =>
+        zone.classList.remove("drag-over"),
+      );
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        const files = Array.from(e.dataTransfer.files).filter((f) =>
+          f.type.startsWith("image/"),
+        );
+        if (files.length) addFiles(files);
+      });
 
-async function analyzeImages() {
-  if (uploadedImages.length === 0) { showToast('請先上傳圖片'); return; }
+      async function analyzeImages() {
+        if (uploadedImages.length === 0) {
+          showToast("請先上傳圖片");
+          return;
+        }
 
-  const box = document.getElementById('analyzing-box');
-  const status = document.getElementById('analyzing-status');
-  const bar = document.getElementById('analyze-bar');
-  const resultBox = document.getElementById('result-box');
-  resultBox.classList.remove('show');
-  box.classList.add('show');
-  document.getElementById('upload-meta').style.display = 'none';
+        const box = document.getElementById("analyzing-box");
+        const status = document.getElementById("analyzing-status");
+        const bar = document.getElementById("analyze-bar");
+        const resultBox = document.getElementById("result-box");
+        resultBox.classList.remove("show");
+        box.classList.add("show");
+        document.getElementById("upload-meta").style.display = "none";
 
-  const steps = [
-    '讀取所有圖片內容...',
-    '萃取各圖的主要色彩...',
-    '比對排版結構差異...',
-    '分析標題與內文字型層次...',
-    '綜合所有圖片，融合設計語言...',
-    '產生統一風格規格...'
-  ];
-  let si = 0;
-  const interval = setInterval(() => {
-    if (si < steps.length) {
-      status.textContent = steps[si++];
-      bar.style.width = `${Math.round((si / steps.length) * 85)}%`;
-    }
-  }, 900);
+        const steps = [
+          "讀取所有圖片內容...",
+          "萃取各圖的主要色彩...",
+          "比對排版結構差異...",
+          "分析標題與內文字型層次...",
+          "綜合所有圖片，融合設計語言...",
+          "產生統一風格規格...",
+        ];
+        let si = 0;
+        const interval = setInterval(() => {
+          if (si < steps.length) {
+            status.textContent = steps[si++];
+            bar.style.width = `${Math.round((si / steps.length) * 85)}%`;
+          }
+        }, 900);
 
-  try {
-    // Build multi-image content array for API
-    const contentArr = uploadedImages.map((img, i) => ({
-      type: 'image',
-      source: { type: 'base64', media_type: img.type || 'image/jpeg', data: img.src.split(',')[1] }
-    }));
+        try {
+          // Build multi-image content array for API
+          const contentArr = uploadedImages.map((img, i) => ({
+            type: "image",
+            source: {
+              type: "base64",
+              media_type: img.type || "image/jpeg",
+              data: img.src.split(",")[1],
+            },
+          }));
 
-    const prompt = `You are a professional design system analyst. I'm providing ${uploadedImages.length} reference image(s) that together represent a desired design style. These images may show different aspects: overall layout, title areas, body text sections, or color usage examples.
+          const prompt = `You are a professional design system analyst. I'm providing ${uploadedImages.length} reference image(s) that together represent a desired design style. These images may show different aspects: overall layout, title areas, body text sections, or color usage examples.
 
 Analyze ALL images holistically and synthesize a unified design style specification that captures the common visual language across all of them.
 
@@ -1761,94 +2721,107 @@ Return ONLY a valid JSON object (no markdown, no backticks, no explanation) with
 
 Focus on: the dominant background tone, the primary text/heading color, the most prominent accent/brand color, and a secondary muted color for subtitles or captions. Make name and desc in Traditional Chinese.`;
 
-    contentArr.push({ type: 'text', text: prompt });
+          contentArr.push({ type: "text", text: prompt });
 
-    // Get API key — from state (user entered) or env (Claude Artifacts context)
-    const apiKey = state.apiKey || '';
-    if (!apiKey) {
-      clearInterval(interval);
-      box.classList.remove('show');
-      document.getElementById('upload-meta').style.display = 'flex';
-      bar.style.width = '0%';
-      showToast('⚠️ 請先到「個人設定」填入 Anthropic API Key');
-      switchView('settings', document.querySelector('[data-view="settings"]'));
-      return;
-    }
+          // Get API key — from state (user entered) or env (Claude Artifacts context)
+          const apiKey = state.apiKey || "";
+          if (!apiKey) {
+            clearInterval(interval);
+            box.classList.remove("show");
+            document.getElementById("upload-meta").style.display = "flex";
+            bar.style.width = "0%";
+            showToast("⚠️ 請先到「個人設定」填入 Anthropic API Key");
+            switchView(
+              "settings",
+              document.querySelector('[data-view="settings"]'),
+            );
+            return;
+          }
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: contentArr }]
-      })
-    });
+          const response = await fetch(
+            "https://api.anthropic.com/v1/messages",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-api-key": apiKey,
+                "anthropic-version": "2023-06-01",
+                "anthropic-dangerous-direct-browser-access": "true",
+              },
+              body: JSON.stringify({
+                model: "claude-sonnet-4-20250514",
+                max_tokens: 1000,
+                messages: [{ role: "user", content: contentArr }],
+              }),
+            },
+          );
 
-    clearInterval(interval);
-    bar.style.width = '100%';
+          clearInterval(interval);
+          bar.style.width = "100%";
 
-    const data = await response.json();
-    const rawText = data.content.map(c => c.text || '').join('');
-    const clean = rawText.replace(/```json|```/g, '').trim();
-    const spec = JSON.parse(clean);
+          const data = await response.json();
+          const rawText = data.content.map((c) => c.text || "").join("");
+          const clean = rawText.replace(/```json|```/g, "").trim();
+          const spec = JSON.parse(clean);
 
-    generatedStyle = {
-      id: 'custom_' + Date.now(),
-      name: spec.name || '自訂風格',
-      desc: spec.desc || '從圖片分析產生的設計風格',
-      colors: spec.colors || [spec.bgColor, spec.textColor, spec.accentColor, spec.mutedColor],
-      colorNames: spec.colorNames || ['背景','文字','強調','次要'],
-      builtin: false,
-      previewHtml: generatePreviewHtml(spec)
-    };
+          generatedStyle = {
+            id: "custom_" + Date.now(),
+            name: spec.name || "自訂風格",
+            desc: spec.desc || "從圖片分析產生的設計風格",
+            colors: spec.colors || [
+              spec.bgColor,
+              spec.textColor,
+              spec.accentColor,
+              spec.mutedColor,
+            ],
+            colorNames: spec.colorNames || ["背景", "文字", "強調", "次要"],
+            builtin: false,
+            previewHtml: generatePreviewHtml(spec),
+          };
 
-    box.classList.remove('show');
-    showResult(generatedStyle, spec);
+          box.classList.remove("show");
+          showResult(generatedStyle, spec);
+        } catch (err) {
+          clearInterval(interval);
+          box.classList.remove("show");
+          document.getElementById("upload-meta").style.display = "flex";
+          bar.style.width = "0%";
+          showToast("❌ 分析失敗，請重試");
+          console.error(err);
+        }
+      }
 
-  } catch(err) {
-    clearInterval(interval);
-    box.classList.remove('show');
-    document.getElementById('upload-meta').style.display = 'flex';
-    bar.style.width = '0%';
-    showToast('❌ 分析失敗，請重試');
-    console.error(err);
-  }
-}
-
-function generatePreviewHtml(spec) {
-  const bg = spec.bgColor || spec.colors?.[0] || '#fff';
-  const text = spec.textColor || spec.colors?.[1] || '#000';
-  const accent = spec.accentColor || spec.colors?.[2] || '#333';
-  const muted = spec.mutedColor || spec.colors?.[3] || '#888';
-  return `
+      function generatePreviewHtml(spec) {
+        const bg = spec.bgColor || spec.colors?.[0] || "#fff";
+        const text = spec.textColor || spec.colors?.[1] || "#000";
+        const accent = spec.accentColor || spec.colors?.[2] || "#333";
+        const muted = spec.mutedColor || spec.colors?.[3] || "#888";
+        return `
     <div style="background:${bg};padding:22px 26px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;font-family:sans-serif;">
-      <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${accent};">${spec.mood || 'STYLE'}</div>
+      <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:${accent};">${spec.mood || "STYLE"}</div>
       <div style="height:2px;background:${accent};width:40px;"></div>
       <div style="font-size:17px;font-weight:700;color:${text};line-height:1.25;">${spec.name}</div>
       <div style="font-size:12px;color:${muted};line-height:1.6;">${spec.desc}</div>
       <div style="display:flex;gap:6px;margin-top:2px;">
-        ${(spec.colors||[bg,text,accent,muted]).map(c=>`<div style="width:14px;height:14px;border-radius:50%;background:${c};border:1px solid rgba(0,0,0,0.1);"></div>`).join('')}
+        ${(spec.colors || [bg, text, accent, muted]).map((c) => `<div style="width:14px;height:14px;border-radius:50%;background:${c};border:1px solid rgba(0,0,0,0.1);"></div>`).join("")}
       </div>
     </div>`;
-}
+      }
 
-function showResult(style, spec) {
-  const resultBox = document.getElementById('result-box');
-  const previewArea = document.getElementById('result-preview');
-  const accent = spec.accentColor || style.colors[2];
+      function showResult(style, spec) {
+        const resultBox = document.getElementById("result-box");
+        const previewArea = document.getElementById("result-preview");
+        const accent = spec.accentColor || style.colors[2];
 
-  // Build thumbnail row from uploaded images
-  const thumbs = uploadedImages.map(img =>
-    `<img src="${img.src}" style="width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">`
-  ).join('');
+        // Build thumbnail row from uploaded images
+        const thumbs = uploadedImages
+          .map(
+            (img) =>
+              `<img src="${img.src}" style="width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">`,
+          )
+          .join("");
 
-  previewArea.innerHTML = `
+        previewArea.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;">
       <div>
         <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">參考圖片（${uploadedImages.length} 張）</div>
@@ -1860,212 +2833,260 @@ function showResult(style, spec) {
         <div style="margin-top:12px;">
           <div style="font-size:13px;font-weight:700;color:${accent};margin-bottom:4px;">${style.name}</div>
           <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${style.desc}</div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">氛圍：${spec.mood || '—'}　　字型：${spec.fontStyle || '—'}</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">氛圍：${spec.mood || "—"}　　字型：${spec.fontStyle || "—"}</div>
           <div style="display:flex;gap:6px;">
-            ${style.colors.map((c,i)=>`
+            ${style.colors
+              .map(
+                (c, i) => `
               <div style="text-align:center;">
                 <div style="width:28px;height:28px;border-radius:50%;background:${c};border:1px solid var(--border);margin:0 auto 3px;"></div>
-                <div style="font-size:9px;color:var(--muted);">${style.colorNames?.[i]||''}</div>
-              </div>`).join('')}
+                <div style="font-size:9px;color:var(--muted);">${style.colorNames?.[i] || ""}</div>
+              </div>`,
+              )
+              .join("")}
           </div>
         </div>
       </div>
     </div>`;
-  resultBox.classList.add('show');
-}
+        resultBox.classList.add("show");
+      }
 
-function resetUpload() {
-  uploadedImages = [];
-  document.getElementById('analyzing-box').classList.remove('show');
-  document.getElementById('result-box').classList.remove('show');
-  document.getElementById('file-input').value = '';
-  generatedStyle = null;
-  renderThumbnails();
-  document.getElementById('analyze-bar').style.width = '0%';
-}
+      function resetUpload() {
+        uploadedImages = [];
+        document.getElementById("analyzing-box").classList.remove("show");
+        document.getElementById("result-box").classList.remove("show");
+        document.getElementById("file-input").value = "";
+        generatedStyle = null;
+        renderThumbnails();
+        document.getElementById("analyze-bar").style.width = "0%";
+      }
 
-function saveGeneratedStyle() {
-  if (!generatedStyle) return;
-  state.styles[generatedStyle.id] = generatedStyle;
-  saveState();
-  renderStylesGrid();
-  showToast(`✅「${generatedStyle.name}」已加入風格庫！`);
-  switchView('styles', document.querySelector('[data-view="styles"]'));
-}
+      function saveGeneratedStyle() {
+        if (!generatedStyle) return;
+        state.styles[generatedStyle.id] = generatedStyle;
+        saveState();
+        renderStylesGrid();
+        showToast(`✅「${generatedStyle.name}」已加入風格庫！`);
+        switchView("styles", document.querySelector('[data-view="styles"]'));
+      }
 
-// ════════════════════════════════════════════
-// SETTINGS
-// ════════════════════════════════════════════
-function loadSettings() {
-  document.getElementById('s-name').value = state.userName || 'Julia';
-  document.getElementById('s-title').value = state.userTitle || '';
-  document.getElementById('s-email').value = state.userEmail || '';
-  document.getElementById('s-website').value = state.userWebsite || '';
-  document.getElementById('s-emoji').value = state.emojiRule || 'selective';
-  document.getElementById('s-sig-emoji').value = state.sigEmoji || '✍️';
-  document.getElementById('s-apikey').value = state.apiKey || '';
-}
+      // ════════════════════════════════════════════
+      // SETTINGS
+      // ════════════════════════════════════════════
+      function loadSettings() {
+        document.getElementById("s-name").value = state.userName || "Julia";
+        document.getElementById("s-title").value = state.userTitle || "";
+        document.getElementById("s-email").value = state.userEmail || "";
+        document.getElementById("s-website").value = state.userWebsite || "";
+        document.getElementById("s-emoji").value =
+          state.emojiRule || "selective";
+        document.getElementById("s-sig-emoji").value = state.sigEmoji || "✍️";
+        document.getElementById("s-apikey").value = state.apiKey || "";
+      }
 
-function saveSettings() {
-  state.userName = document.getElementById('s-name').value;
-  state.userTitle = document.getElementById('s-title').value;
-  state.userEmail = document.getElementById('s-email').value;
-  state.userWebsite = document.getElementById('s-website').value;
-  state.emojiRule = document.getElementById('s-emoji').value;
-  state.sigEmoji = document.getElementById('s-sig-emoji').value;
-  state.apiKey = document.getElementById('s-apikey').value.trim();
-  saveState();
-  renderTemplate();
-  showToast('✅ 設定已儲存');
-}
+      function saveSettings() {
+        state.userName = document.getElementById("s-name").value;
+        state.userTitle = document.getElementById("s-title").value;
+        state.userEmail = document.getElementById("s-email").value;
+        state.userWebsite = document.getElementById("s-website").value;
+        state.emojiRule = document.getElementById("s-emoji").value;
+        state.sigEmoji = document.getElementById("s-sig-emoji").value;
+        state.apiKey = document.getElementById("s-apikey").value.trim();
+        saveState();
+        renderTemplate();
+        showToast("✅ 設定已儲存");
+      }
 
-function toggleApiKeyVisibility() {
-  const input = document.getElementById('s-apikey');
-  const btn = document.getElementById('apikey-toggle');
-  if (input.type === 'password') { input.type = 'text'; btn.textContent = '隱藏'; }
-  else { input.type = 'password'; btn.textContent = '顯示'; }
-}
+      function toggleApiKeyVisibility() {
+        const input = document.getElementById("s-apikey");
+        const btn = document.getElementById("apikey-toggle");
+        if (input.type === "password") {
+          input.type = "text";
+          btn.textContent = "隱藏";
+        } else {
+          input.type = "password";
+          btn.textContent = "顯示";
+        }
+      }
 
-// ════════════════════════════════════════════
-// COPY
-// ════════════════════════════════════════════
-function copyTemplate() {
-  const code = document.getElementById('template-code').textContent;
-  navigator.clipboard.writeText(code).then(() => {
-    const btn = document.getElementById('copy-btn');
-    btn.textContent = '已複製！'; btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = '複製全部'; btn.classList.remove('copied'); }, 2000);
-  });
-}
+      // ════════════════════════════════════════════
+      // COPY
+      // ════════════════════════════════════════════
+      function copyTemplate() {
+        const code = document.getElementById("template-code").textContent;
+        navigator.clipboard.writeText(code).then(() => {
+          const btn = document.getElementById("copy-btn");
+          btn.textContent = "已複製！";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "複製全部";
+            btn.classList.remove("copied");
+          }, 2000);
+        });
+      }
 
-// ════════════════════════════════════════════
-// NAVIGATION
-// ════════════════════════════════════════════
-function switchView(name, el) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
-  if (el) el.classList.add('active');
-  if (name === 'templates') renderTemplate();
-}
+      // ════════════════════════════════════════════
+      // NAVIGATION
+      // ════════════════════════════════════════════
+      function switchView(name, el) {
+        document
+          .querySelectorAll(".view")
+          .forEach((v) => v.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById("view-" + name).classList.add("active");
+        if (el) el.classList.add("active");
+        if (name === "templates") renderTemplate();
+      }
 
-// ════════════════════════════════════════════
-// TOAST
-// ════════════════════════════════════════════
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
+      // ════════════════════════════════════════════
+      // TOAST
+      // ════════════════════════════════════════════
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2500);
+      }
 
-// ════════════════════════════════════════════
-// ANALYZE MODE SWITCHER
-// ════════════════════════════════════════════
-let analyzeMode = 'api'; // 'api' | 'claude'
+      // ════════════════════════════════════════════
+      // ANALYZE MODE SWITCHER
+      // ════════════════════════════════════════════
+      let analyzeMode = "api"; // 'api' | 'claude'
 
-function switchAnalyzeMode(mode) {
-  analyzeMode = mode;
-  document.getElementById('mode-btn-api').classList.toggle('active', mode === 'api');
-  document.getElementById('mode-btn-claude').classList.toggle('active', mode === 'claude');
-  document.getElementById('mode-a-section').style.display = mode === 'api' ? 'block' : 'none';
-  document.getElementById('mode-c-section').style.display = mode === 'claude' ? 'block' : 'none';
-  if (mode === 'api') checkApiKeyStatus();
-}
+      function switchAnalyzeMode(mode) {
+        analyzeMode = mode;
+        document
+          .getElementById("mode-btn-api")
+          .classList.toggle("active", mode === "api");
+        document
+          .getElementById("mode-btn-claude")
+          .classList.toggle("active", mode === "claude");
+        document.getElementById("mode-a-section").style.display =
+          mode === "api" ? "block" : "none";
+        document.getElementById("mode-c-section").style.display =
+          mode === "claude" ? "block" : "none";
+        if (mode === "api") checkApiKeyStatus();
+      }
 
-function goToSettings() {
-  switchView('settings', document.querySelector('[data-view="settings"]'));
-}
+      function goToSettings() {
+        switchView(
+          "settings",
+          document.querySelector('[data-view="settings"]'),
+        );
+      }
 
-function checkApiKeyStatus() {
-  const bar = document.getElementById('apikey-status-bar');
-  if (!bar) return;
-  if (state.apiKey) {
-    bar.style.display = 'flex';
-    bar.style.background = 'rgba(39,174,96,0.12)';
-    bar.style.border = '1px solid rgba(39,174,96,0.3)';
-    bar.style.color = '#27ae60';
-    bar.innerHTML = '✅ API Key 已設定，可直接分析';
-  } else {
-    bar.style.display = 'flex';
-    bar.style.background = 'rgba(192,57,43,0.1)';
-    bar.style.border = '1px solid rgba(192,57,43,0.3)';
-    bar.style.color = 'var(--accent)';
-    bar.innerHTML = '⚠️ 尚未設定 API Key &nbsp;—&nbsp; <span style="cursor:pointer;text-decoration:underline;" onclick="goToSettings()">前往設定 →</span>';
-  }
-}
+      function checkApiKeyStatus() {
+        const bar = document.getElementById("apikey-status-bar");
+        if (!bar) return;
+        if (state.apiKey) {
+          bar.style.display = "flex";
+          bar.style.background = "rgba(39,174,96,0.12)";
+          bar.style.border = "1px solid rgba(39,174,96,0.3)";
+          bar.style.color = "#27ae60";
+          bar.innerHTML = "✅ API Key 已設定，可直接分析";
+        } else {
+          bar.style.display = "flex";
+          bar.style.background = "rgba(192,57,43,0.1)";
+          bar.style.border = "1px solid rgba(192,57,43,0.3)";
+          bar.style.color = "var(--accent)";
+          bar.innerHTML =
+            '⚠️ 尚未設定 API Key &nbsp;—&nbsp; <span style="cursor:pointer;text-decoration:underline;" onclick="goToSettings()">前往設定 →</span>';
+        }
+      }
 
-// ════════════════════════════════════════════
-// MODE C — Claude.ai workflow
-// ════════════════════════════════════════════
-let uploadedImagesC = [];
+      // ════════════════════════════════════════════
+      // MODE C — Claude.ai workflow
+      // ════════════════════════════════════════════
+      let uploadedImagesC = [];
 
-function handleFileSelectC(e) {
-  const files = Array.from(e.target.files);
-  addFilesC(files);
-  e.target.value = '';
-}
+      function handleFileSelectC(e) {
+        const files = Array.from(e.target.files);
+        addFilesC(files);
+        e.target.value = "";
+      }
 
-function addFilesC(files) {
-  const remaining = 5 - uploadedImagesC.length;
-  files.slice(0, remaining).forEach(file => {
-    if (!file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      uploadedImagesC.push({ src: ev.target.result, type: file.type, name: file.name });
-      renderThumbnailsC();
-      generateClaudePrompt();
-    };
-    reader.readAsDataURL(file);
-  });
-}
+      function addFilesC(files) {
+        const remaining = 5 - uploadedImagesC.length;
+        files.slice(0, remaining).forEach((file) => {
+          if (!file.type.startsWith("image/")) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            uploadedImagesC.push({
+              src: ev.target.result,
+              type: file.type,
+              name: file.name,
+            });
+            renderThumbnailsC();
+            generateClaudePrompt();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
 
-function renderThumbnailsC() {
-  const previewsEl = document.getElementById('upload-previews-c');
-  const metaEl = document.getElementById('upload-meta-c');
-  const countEl = document.getElementById('upload-count-c');
-  const iconEl = document.getElementById('upload-icon-c');
-  const titleEl = document.getElementById('upload-title-c');
+      function renderThumbnailsC() {
+        const previewsEl = document.getElementById("upload-previews-c");
+        const metaEl = document.getElementById("upload-meta-c");
+        const countEl = document.getElementById("upload-count-c");
+        const iconEl = document.getElementById("upload-icon-c");
+        const titleEl = document.getElementById("upload-title-c");
 
-  if (!uploadedImagesC.length) {
-    previewsEl.style.display = 'none';
-    metaEl.style.display = 'none';
-    iconEl.style.display = '';
-    titleEl.style.display = '';
-    return;
-  }
-  iconEl.style.display = 'none';
-  titleEl.style.display = 'none';
-  previewsEl.style.display = 'flex';
-  metaEl.style.display = 'flex';
-  countEl.textContent = '已選 ' + uploadedImagesC.length + ' / 5 張';
+        if (!uploadedImagesC.length) {
+          previewsEl.style.display = "none";
+          metaEl.style.display = "none";
+          iconEl.style.display = "";
+          titleEl.style.display = "";
+          return;
+        }
+        iconEl.style.display = "none";
+        titleEl.style.display = "none";
+        previewsEl.style.display = "flex";
+        metaEl.style.display = "flex";
+        countEl.textContent = "已選 " + uploadedImagesC.length + " / 5 張";
 
-  previewsEl.innerHTML = uploadedImagesC.map((img, i) => `
+        previewsEl.innerHTML =
+          uploadedImagesC
+            .map(
+              (img, i) => `
     <div style="position:relative;">
       <img src="${img.src}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--accent);">
       <div style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.6);color:#fff;width:16px;height:16px;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="removeImageC(${i})">✕</div>
-    </div>`).join('') +
-    (uploadedImagesC.length < 5 ? `<div style="width:80px;height:60px;border:2px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted);cursor:pointer;" onclick="document.getElementById('file-input-c').click()">＋</div>` : '');
-}
+    </div>`,
+            )
+            .join("") +
+          (uploadedImagesC.length < 5
+            ? `<div style="width:80px;height:60px;border:2px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted);cursor:pointer;" onclick="document.getElementById('file-input-c').click()">＋</div>`
+            : "");
+      }
 
-function removeImageC(i) {
-  uploadedImagesC.splice(i, 1);
-  renderThumbnailsC();
-  if (uploadedImagesC.length) generateClaudePrompt();
-  else {
-    document.getElementById('claude-prompt-box').style.display = 'none';
-    document.getElementById('step2-card').style.opacity = '0.4';
-    document.getElementById('step2-card').style.pointerEvents = 'none';
-    document.getElementById('step3-card').style.opacity = '0.4';
-    document.getElementById('step3-card').style.pointerEvents = 'none';
-  }
-}
+      function removeImageC(i) {
+        uploadedImagesC.splice(i, 1);
+        renderThumbnailsC();
+        if (uploadedImagesC.length) generateClaudePrompt();
+        else {
+          document.getElementById("claude-prompt-box").style.display = "none";
+          document.getElementById("step2-card").style.opacity = "0.4";
+          document.getElementById("step2-card").style.pointerEvents = "none";
+          document.getElementById("step3-card").style.opacity = "0.4";
+          document.getElementById("step3-card").style.pointerEvents = "none";
+        }
+      }
 
-function generateClaudePrompt() {
-  if (!uploadedImagesC.length) return;
-  const roles = ['整體版面','標題區','內文段落','色彩應用','細節元素'];
-  const imageList = uploadedImagesC.map((_, i) => `圖片 ${i+1}：${roles[i] || '參考圖'}`).join('\n');
+      function generateClaudePrompt() {
+        if (!uploadedImagesC.length) return;
+        const roles = [
+          "整體版面",
+          "標題區",
+          "內文段落",
+          "色彩應用",
+          "細節元素",
+        ];
+        const imageList = uploadedImagesC
+          .map((_, i) => `圖片 ${i + 1}：${roles[i] || "參考圖"}`)
+          .join("\n");
 
-  const prompt = `請幫我分析以下 ${uploadedImagesC.length} 張設計參考圖，每張各代表不同設計面向：
+        const prompt = `請幫我分析以下 ${uploadedImagesC.length} 張設計參考圖，每張各代表不同設計面向：
 ${imageList}
 
 請綜合所有圖片，產生一個統一的設計風格規格，並以下列 JSON 格式回覆（只要 JSON，不要其他說明）：
@@ -2084,103 +3105,123 @@ ${imageList}
   "layoutNote": "版型特色描述"
 }`;
 
-  document.getElementById('claude-prompt-text').textContent = prompt;
-  document.getElementById('claude-prompt-box').style.display = 'block';
-  document.getElementById('step2-card').style.opacity = '1';
-  document.getElementById('step2-card').style.pointerEvents = 'auto';
-  document.getElementById('step3-card').style.opacity = '1';
-  document.getElementById('step3-card').style.pointerEvents = 'auto';
-}
+        document.getElementById("claude-prompt-text").textContent = prompt;
+        document.getElementById("claude-prompt-box").style.display = "block";
+        document.getElementById("step2-card").style.opacity = "1";
+        document.getElementById("step2-card").style.pointerEvents = "auto";
+        document.getElementById("step3-card").style.opacity = "1";
+        document.getElementById("step3-card").style.pointerEvents = "auto";
+      }
 
-function copyClaudePrompt() {
-  const text = document.getElementById('claude-prompt-text').textContent;
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.getElementById('copy-prompt-btn');
-    btn.textContent = '✅ 已複製！';
-    setTimeout(() => { btn.textContent = '📋 複製提示詞'; }, 2000);
-  });
-}
+      function copyClaudePrompt() {
+        const text = document.getElementById("claude-prompt-text").textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.getElementById("copy-prompt-btn");
+          btn.textContent = "✅ 已複製！";
+          setTimeout(() => {
+            btn.textContent = "📋 複製提示詞";
+          }, 2000);
+        });
+      }
 
-let jsonGeneratedStyle = null;
+      let jsonGeneratedStyle = null;
 
-function applyClaudeJson() {
-  const raw = document.getElementById('claude-json-input').value.trim();
-  if (!raw) { showToast('⚠️ 請先貼入 JSON'); return; }
-  try {
-    const clean = raw.replace(/```json|```/g, '').trim();
-    const spec = JSON.parse(clean);
-    if (!spec.bgColor && !spec.colors) throw new Error('缺少色彩欄位');
-    jsonGeneratedStyle = {
-      id: 'custom_' + Date.now(),
-      name: spec.name || '自訂風格',
-      desc: spec.desc || '從圖片分析產生的設計風格',
-      colors: spec.colors || [spec.bgColor, spec.textColor, spec.accentColor, spec.mutedColor],
-      colorNames: spec.colorNames || ['背景','文字','強調','次要'],
-      builtin: false,
-      previewHtml: generatePreviewHtml(spec)
-    };
-    const resultEl = document.getElementById('json-result-box');
-    const previewEl = document.getElementById('json-result-preview');
-    previewEl.innerHTML = `
+      function applyClaudeJson() {
+        const raw = document.getElementById("claude-json-input").value.trim();
+        if (!raw) {
+          showToast("⚠️ 請先貼入 JSON");
+          return;
+        }
+        try {
+          const clean = raw.replace(/```json|```/g, "").trim();
+          const spec = JSON.parse(clean);
+          if (!spec.bgColor && !spec.colors) throw new Error("缺少色彩欄位");
+          jsonGeneratedStyle = {
+            id: "custom_" + Date.now(),
+            name: spec.name || "自訂風格",
+            desc: spec.desc || "從圖片分析產生的設計風格",
+            colors: spec.colors || [
+              spec.bgColor,
+              spec.textColor,
+              spec.accentColor,
+              spec.mutedColor,
+            ],
+            colorNames: spec.colorNames || ["背景", "文字", "強調", "次要"],
+            builtin: false,
+            previewHtml: generatePreviewHtml(spec),
+          };
+          const resultEl = document.getElementById("json-result-box");
+          const previewEl = document.getElementById("json-result-preview");
+          previewEl.innerHTML = `
       <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;">${jsonGeneratedStyle.previewHtml}</div>
-      <div style="font-size:13px;font-weight:700;color:${spec.accentColor||'var(--accent)'};">${jsonGeneratedStyle.name}</div>
+      <div style="font-size:13px;font-weight:700;color:${spec.accentColor || "var(--accent)"};">${jsonGeneratedStyle.name}</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px;">${jsonGeneratedStyle.desc}</div>
       <div style="display:flex;gap:6px;margin-top:8px;">
-        ${jsonGeneratedStyle.colors.map((c,i)=>`<div style="text-align:center;"><div style="width:24px;height:24px;border-radius:50%;background:${c};border:1px solid var(--border);margin:0 auto 2px;"></div><div style="font-size:9px;color:var(--muted);">${jsonGeneratedStyle.colorNames[i]||''}</div></div>`).join('')}
+        ${jsonGeneratedStyle.colors.map((c, i) => `<div style="text-align:center;"><div style="width:24px;height:24px;border-radius:50%;background:${c};border:1px solid var(--border);margin:0 auto 2px;"></div><div style="font-size:9px;color:var(--muted);">${jsonGeneratedStyle.colorNames[i] || ""}</div></div>`).join("")}
       </div>`;
-    resultEl.style.display = 'block';
-    showToast('✅ 風格解析成功！');
-  } catch(e) {
-    showToast('❌ JSON 格式錯誤，請重新貼入');
-    console.error(e);
-  }
-}
+          resultEl.style.display = "block";
+          showToast("✅ 風格解析成功！");
+        } catch (e) {
+          showToast("❌ JSON 格式錯誤，請重新貼入");
+          console.error(e);
+        }
+      }
 
-function saveJsonStyle() {
-  if (!jsonGeneratedStyle) return;
-  state.styles[jsonGeneratedStyle.id] = jsonGeneratedStyle;
-  saveState();
-  renderStylesGrid();
-  showToast('✅「' + jsonGeneratedStyle.name + '」已加入風格庫！');
-  switchView('styles', document.querySelector('[data-view="styles"]'));
-}
+      function saveJsonStyle() {
+        if (!jsonGeneratedStyle) return;
+        state.styles[jsonGeneratedStyle.id] = jsonGeneratedStyle;
+        saveState();
+        renderStylesGrid();
+        showToast("✅「" + jsonGeneratedStyle.name + "」已加入風格庫！");
+        switchView("styles", document.querySelector('[data-view="styles"]'));
+      }
 
-function resetClaudeMode() {
-  uploadedImagesC = [];
-  jsonGeneratedStyle = null;
-  document.getElementById('file-input-c').value = '';
-  document.getElementById('claude-json-input').value = '';
-  document.getElementById('claude-prompt-box').style.display = 'none';
-  document.getElementById('json-result-box').style.display = 'none';
-  document.getElementById('step2-card').style.opacity = '0.4';
-  document.getElementById('step2-card').style.pointerEvents = 'none';
-  document.getElementById('step3-card').style.opacity = '0.4';
-  document.getElementById('step3-card').style.pointerEvents = 'none';
-  renderThumbnailsC();
-}
+      function resetClaudeMode() {
+        uploadedImagesC = [];
+        jsonGeneratedStyle = null;
+        document.getElementById("file-input-c").value = "";
+        document.getElementById("claude-json-input").value = "";
+        document.getElementById("claude-prompt-box").style.display = "none";
+        document.getElementById("json-result-box").style.display = "none";
+        document.getElementById("step2-card").style.opacity = "0.4";
+        document.getElementById("step2-card").style.pointerEvents = "none";
+        document.getElementById("step3-card").style.opacity = "0.4";
+        document.getElementById("step3-card").style.pointerEvents = "none";
+        renderThumbnailsC();
+      }
 
-// Drag & drop for Mode C zone
-document.addEventListener('DOMContentLoaded', () => {
-  const zoneC = document.getElementById('upload-zone-c');
-  if (zoneC) {
-    zoneC.addEventListener('dragover', e => { e.preventDefault(); zoneC.classList.add('drag-over'); });
-    zoneC.addEventListener('dragleave', () => zoneC.classList.remove('drag-over'));
-    zoneC.addEventListener('drop', e => {
-      e.preventDefault(); zoneC.classList.remove('drag-over');
-      addFilesC(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
-    });
-  }
-});
+      // Drag & drop for Mode C zone
+      document.addEventListener("DOMContentLoaded", () => {
+        const zoneC = document.getElementById("upload-zone-c");
+        if (zoneC) {
+          zoneC.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            zoneC.classList.add("drag-over");
+          });
+          zoneC.addEventListener("dragleave", () =>
+            zoneC.classList.remove("drag-over"),
+          );
+          zoneC.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zoneC.classList.remove("drag-over");
+            addFilesC(
+              Array.from(e.dataTransfer.files).filter((f) =>
+                f.type.startsWith("image/"),
+              ),
+            );
+          });
+        }
+      });
 
-// ════════════════════════════════════════════
-// INIT
-// ════════════════════════════════════════════
-loadState();
-document.getElementById('email-subtabs').style.display = 'flex';
-// Initialize mode A as default and check API key
-setTimeout(() => {
-  checkApiKeyStatus();
-}, 100);
-</script>
-</body>
+      // ════════════════════════════════════════════
+      // INIT
+      // ════════════════════════════════════════════
+      loadState();
+      document.getElementById("email-subtabs").style.display = "flex";
+      // Initialize mode A as default and check API key
+      setTimeout(() => {
+        checkApiKeyStatus();
+      }, 100);
+    </script>
+  </body>
 </html>
