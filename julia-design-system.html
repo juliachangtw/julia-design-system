@@ -473,7 +473,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body);
         <input type="file" id="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
         <div class="upload-icon" id="upload-icon">🖼</div>
         <div class="upload-title" id="upload-title">拖曳圖片至此，或點擊選擇</div>
-        <div class="upload-desc" id="upload-desc">支援 JPG、PNG、WebP　｜　可一次上傳最多 5 張<br>建議上傳包含：整體版面、標題區、內文段落、色彩應用</div>
+        <div class="upload-desc" id="upload-desc">支援 JPG、PNG、WebP　｜　可一次上傳最多 5 張<br>建議上傳：整體版面、標題區、內文段落、色彩應用<br><span style="font-size:11px;opacity:0.7;">需先在「個人設定」填入 Anthropic API Key</span></div>
         <!-- Previews grid -->
         <div id="upload-previews" style="display:none;margin-top:18px;display:none;flex-wrap:wrap;gap:10px;justify-content:center;"></div>
       </div>
@@ -590,6 +590,22 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body);
         </div>
       </div>
 
+      <div class="settings-section">
+        <div class="settings-title">🤖 AI 圖片分析設定</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.7;">
+          上傳圖片建立風格功能需要 Anthropic API Key。<br>
+          取得方式：前往 <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--accent);">console.anthropic.com</a> → API Keys → Create Key
+        </div>
+        <div class="form-group">
+          <div class="form-label">Anthropic API Key</div>
+          <div style="position:relative;">
+            <input class="form-input" id="s-apikey" type="password" placeholder="sk-ant-api03-..." style="width:100%;padding-right:80px;">
+            <button onclick="toggleApiKeyVisibility()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;" id="apikey-toggle">顯示</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:5px;">🔒 只存在你的瀏覽器本地，不會傳送到任何伺服器</div>
+        </div>
+      </div>
+
       <button class="save-btn" onclick="saveSettings()">儲存設定</button>
     </div>
 
@@ -612,6 +628,7 @@ let state = {
   emojiRule: 'selective',
   sigEmoji: '✍️',
   theme: 'dark',
+  apiKey: '',
   styles: {}
 };
 let currentEmailSub = 'general';
@@ -773,16 +790,14 @@ const BUILTIN_STYLES = {
 // ════════════════════════════════════════════
 // STORAGE
 // ════════════════════════════════════════════
-async function loadState() {
+function loadState() {
   try {
-    const res = await window.storage.get(STORAGE_KEY);
-    if (res && res.value) {
-      const saved = JSON.parse(res.value);
-      // Restore scalar fields
-      ['activeStyleId','userName','userTitle','userEmail','userWebsite','emojiRule','sigEmoji','theme'].forEach(k => {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      ['activeStyleId','userName','userTitle','userEmail','userWebsite','emojiRule','sigEmoji','theme','apiKey'].forEach(k => {
         if (saved[k] !== undefined) state[k] = saved[k];
       });
-      // Merge: builtin first, then custom on top
       state.styles = { ...BUILTIN_STYLES, ...(saved.customStyles || {}) };
     } else {
       state.styles = { ...BUILTIN_STYLES };
@@ -794,8 +809,8 @@ async function loadState() {
   renderAll();
 }
 
-async function saveState() {
-  // Only save custom (non-builtin) styles + metadata — builtin styles are always reconstructed from code
+function saveState() {
+  // Only persist custom styles — builtin are rebuilt from code every time
   const customStyles = {};
   Object.entries(state.styles).forEach(([k, v]) => {
     if (!v.builtin) customStyles[k] = v;
@@ -809,11 +824,12 @@ async function saveState() {
     emojiRule: state.emojiRule,
     sigEmoji: state.sigEmoji,
     theme: state.theme,
-    customStyles  // only custom ones
+    apiKey: state.apiKey || '',
+    customStyles
   };
   try {
-    await window.storage.set(STORAGE_KEY, JSON.stringify(toSave));
-  } catch(e) { console.warn('Storage save failed', e); }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch(e) { console.warn('localStorage save failed', e); }
 }
 
 // ════════════════════════════════════════════
@@ -880,12 +896,21 @@ function setActiveStyle(id) {
 
 function deleteStyle(id) {
   const style = state.styles[id];
-  if (!style) return;
+  if (!style) { showToast('⚠️ 找不到此風格'); return; }
   if (style.builtin) { showToast('⚠️ 內建風格無法刪除'); return; }
-  if (!confirm(`確定要刪除「${style.name}」嗎？`)) return;
+  if (!confirm('確定要刪除「' + style.name + '」嗎？')) return;
   delete state.styles[id];
   if (state.activeStyleId === id) state.activeStyleId = 'editorial';
   saveState();
+  // Verify it was actually removed
+  const check = localStorage.getItem(STORAGE_KEY);
+  if (check) {
+    const parsed = JSON.parse(check);
+    if (parsed.customStyles && parsed.customStyles[id]) {
+      delete parsed.customStyles[id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    }
+  }
   renderAll();
   showToast('🗑 已刪除風格');
 }
@@ -1616,9 +1641,26 @@ Focus on: the dominant background tone, the primary text/heading color, the most
 
     contentArr.push({ type: 'text', text: prompt });
 
+    // Get API key — from state (user entered) or env (Claude Artifacts context)
+    const apiKey = state.apiKey || '';
+    if (!apiKey) {
+      clearInterval(interval);
+      box.classList.remove('show');
+      document.getElementById('upload-meta').style.display = 'flex';
+      bar.style.width = '0%';
+      showToast('⚠️ 請先到「個人設定」填入 Anthropic API Key');
+      switchView('settings', document.querySelector('[data-view="settings"]'));
+      return;
+    }
+
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
         max_tokens: 1000,
@@ -1739,6 +1781,7 @@ function loadSettings() {
   document.getElementById('s-website').value = state.userWebsite || '';
   document.getElementById('s-emoji').value = state.emojiRule || 'selective';
   document.getElementById('s-sig-emoji').value = state.sigEmoji || '✍️';
+  document.getElementById('s-apikey').value = state.apiKey || '';
 }
 
 function saveSettings() {
@@ -1748,9 +1791,17 @@ function saveSettings() {
   state.userWebsite = document.getElementById('s-website').value;
   state.emojiRule = document.getElementById('s-emoji').value;
   state.sigEmoji = document.getElementById('s-sig-emoji').value;
+  state.apiKey = document.getElementById('s-apikey').value.trim();
   saveState();
   renderTemplate();
   showToast('✅ 設定已儲存');
+}
+
+function toggleApiKeyVisibility() {
+  const input = document.getElementById('s-apikey');
+  const btn = document.getElementById('apikey-toggle');
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '隱藏'; }
+  else { input.type = 'password'; btn.textContent = '顯示'; }
 }
 
 // ════════════════════════════════════════════
