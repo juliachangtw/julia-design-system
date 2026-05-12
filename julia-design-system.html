@@ -524,6 +524,9 @@
             <div class="format-tab" onclick="switchFormat('ppt', this)">
               📊 PPT 指引
             </div>
+            <div class="format-tab" onclick="switchFormat('ig', this)">
+              📸 IG 圖片
+            </div>
           </div>
 
           <!-- Email Sub-format selector (only shown when Email tab active) -->
@@ -541,6 +544,24 @@
               onclick="switchEmailSub('news', this)"
             >
               🗞 新聞收集摘要
+            </div>
+          </div>
+
+          <!-- IG Sub-format selector (only shown when IG tab active) -->
+          <div class="email-subtabs" id="ig-subtabs" style="display: none">
+            <div
+              class="email-subtab active"
+              data-ratio="11"
+              onclick="switchIgSub('11', this)"
+            >
+              ⬛ 1:1 方形貼文
+            </div>
+            <div
+              class="email-subtab"
+              data-ratio="916"
+              onclick="switchIgSub('916', this)"
+            >
+              📱 9:16 限時動態
             </div>
           </div>
 

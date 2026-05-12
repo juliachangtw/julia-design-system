@@ -15,6 +15,7 @@ let state = {
   styles: {},
 };
 let currentEmailSub = "general";
+let currentIgRatio = "11";
 
 // ════════════════════════════════════════════
 // THEME

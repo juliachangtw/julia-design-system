@@ -8,16 +8,26 @@ function switchFormat(fmt, el) {
     .querySelectorAll(".format-tab")
     .forEach((t) => t.classList.remove("active"));
   el.classList.add("active");
-  // Show/hide email subtabs
-  const subtabs = document.getElementById("email-subtabs");
-  subtabs.style.display = fmt === "email" ? "flex" : "none";
+  document.getElementById("email-subtabs").style.display =
+    fmt === "email" ? "flex" : "none";
+  document.getElementById("ig-subtabs").style.display =
+    fmt === "ig" ? "flex" : "none";
   renderTemplate();
 }
 
 function switchEmailSub(sub, el) {
   currentEmailSub = sub;
   document
-    .querySelectorAll(".email-subtab")
+    .querySelectorAll("#email-subtabs .email-subtab")
+    .forEach((t) => t.classList.remove("active"));
+  el.classList.add("active");
+  renderTemplate();
+}
+
+function switchIgSub(ratio, el) {
+  currentIgRatio = ratio;
+  document
+    .querySelectorAll("#ig-subtabs .email-subtab")
     .forEach((t) => t.classList.remove("active"));
   el.classList.add("active");
   renderTemplate();
@@ -32,6 +42,7 @@ function generateCompactGuide(s, u, format, sub) {
   if (format === "markdown") return generateMarkdownSpec(s, u);
   if (format === "word") return generateWordGuide(s, u);
   if (format === "ppt") return generatePPTGuide(s, u);
+  if (format === "ig") return generateIGSpec(s, u, sub);
   return "";
 }
 
@@ -480,6 +491,7 @@ function renderTemplate() {
     markdown: "Markdown 模板",
     word: "Word 設計指引",
     ppt: "PPT 設計指引",
+    ig: currentIgRatio === "11" ? "📸 IG 方形圖片 (1:1)" : "📱 IG 限時動態 (9:16)",
   };
   document.getElementById("template-format-label").textContent =
     labels[currentFormat];
@@ -492,7 +504,7 @@ function renderTemplate() {
     s,
     u,
     currentFormat,
-    currentEmailSub,
+    currentFormat === "ig" ? currentIgRatio : currentEmailSub,
   );
 
   if (currentFormat === "email") {
@@ -505,6 +517,9 @@ function renderTemplate() {
   } else if (currentFormat === "html") {
     frame.style.display = "block";
     iframe.srcdoc = generateHTMLTemplate(s, u, sigEmoji);
+  } else if (currentFormat === "ig") {
+    frame.style.display = "block";
+    iframe.srcdoc = generateIGPreview(s, u, currentIgRatio);
   } else {
     frame.style.display = "none";
   }
@@ -1150,6 +1165,199 @@ PowerPoint — 完整設計規格書
   ├─ 謝謝 / Thank You
   ├─ 聯絡資訊
   └─ QR Code（依需求）`;
+}
+
+function generateIGSpec(s, u, ratio) {
+  const [bg, text, accent, muted] = s.colors;
+  const name = u.userName || "Julia";
+  const isSquare = ratio === "11";
+  const ratioLabel = isSquare ? "1:1 方形貼文" : "9:16 限時動態";
+  const sizeLabel = isSquare ? "1080 × 1080 px" : "1080 × 1920 px";
+  const safeMargin = isSquare ? "60px" : "80px";
+  const titleSize = isSquare ? "60–80px" : "72–96px";
+  const subSize = isSquare ? "22–26px" : "26–32px";
+  const titleSubGap = isSquare ? "28px" : "40px";
+  const bottomInfo = `${name}${u.userTitle ? " · " + u.userTitle : ""}`;
+
+  return `══════════════════════════════════════════════════
+Instagram 圖片 — 完整設計規格書
+比例：${ratioLabel}
+樣式：${s.name}
+══════════════════════════════════════════════════
+
+① 畫布規格
+──────────────────────────────────────
+  尺寸         ${sizeLabel}
+  解析度       72 dpi（社群用）
+  色彩模式     RGB
+  格式         PNG（優先）或 JPG 品質 90%+
+
+② 色彩系統
+──────────────────────────────────────
+  主色   ${accent}
+    → 頂部裝飾橫線（全寬 4px）
+    → 品牌標籤背景色
+
+  背景   ${bg}
+    → 整體底色
+
+  文字   ${text}
+    → 主標題、底部品牌名稱
+    → 分隔線色（opacity 0.12）
+
+  次要   ${muted}
+    → 副標說明、hashtag 區（opacity 0.7）
+
+③ 字體層級
+──────────────────────────────────────
+  品牌標籤     9px，700，白色，letter-spacing 2.5px，uppercase
+  主標題       ${titleSize}，700，serif（Georgia），color ${text}，行距 1.25
+  副標說明     ${subSize}，400，color ${muted}，行距 1.7
+  底部品牌名   18–20px，700，color ${text}
+  Hashtag      14–16px，color ${muted}，opacity 0.7
+
+④ 間距規格
+──────────────────────────────────────
+  全邊安全邊距   ${safeMargin}（距畫布邊緣）
+  頂部裝飾線     高 4px，${accent}，全寬（緊貼畫布頂部）
+  標籤 → 標題    ${isSquare ? "40px" : "56px"}
+  標題 → 副標    ${titleSubGap}
+  副標 → 分隔線  ${isSquare ? "36px" : "48px"}（依內容調整）
+  分隔線透明度   0.12
+
+⑤ 結構骨架
+──────────────────────────────────────
+  ┌──────────────────────────────────────┐
+  │████ 頂部 4px 裝飾線（${accent}）        │
+  │                                      │
+  │  [${name}]  ← 品牌標籤（${accent} 背景）│
+  │                                      │
+  │  主標題文字                           │
+  │  可以換行顯示                         │
+  │${isSquare ? "" : "\n  （限動比方形垂直空間更多）\n  "}                                      │
+  │  副標說明，簡短 2–3 句話              │
+  │  補充資訊或引言放這裡                 │
+  │                                      │
+  │  ─────────────────────────────────   │
+  │  ${bottomInfo.slice(0, 24).padEnd(24)}   #hashtag   │
+  └──────────────────────────────────────┘
+
+⑥ 製作工具建議
+──────────────────────────────────────
+  Canva    選「${isSquare ? "Instagram 貼文（方形）1080×1080" : "Instagram 限時動態 1080×1920"}」
+           套用以上色號與字體規格
+  Figma    新建 Frame → ${sizeLabel}，貼上以上規格
+  直接截圖  對下方預覽右鍵 → 另存圖片（低解析度測試用）`;
+}
+
+function generateIGPreview(s, u, ratio) {
+  const [bg, text, accent, muted] = s.colors;
+  const name = u.userName || "Julia";
+  const isSquare = ratio === "11";
+  const frameW = isSquare ? 400 : 270;
+  const frameH = isSquare ? 400 : 480;
+  const titleSize = isSquare ? "26px" : "30px";
+  const subSize = isSquare ? "13px" : "14px";
+  const bodyPad = isSquare ? "28px 32px" : "30px 32px";
+  const tagMargin = isSquare ? "20px" : "28px";
+  const titleMargin = isSquare ? "14px" : "20px";
+  const dividerMargin = isSquare ? "18px 0 14px" : "22px 0 16px";
+  const bottomInfo = `${name}${u.userTitle ? " · " + u.userTitle : ""}`;
+
+  return `<!DOCTYPE html>
+<html lang="zh-TW"><head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #c0bdb8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
+    padding: 20px;
+  }
+  .post {
+    width: ${frameW}px;
+    height: ${frameH}px;
+    background: ${bg};
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .accent-bar { height: 4px; background: ${accent}; flex-shrink: 0; }
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: ${bodyPad};
+    overflow: hidden;
+  }
+  .tag {
+    display: inline-flex;
+    align-self: flex-start;
+    background: ${accent};
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 3px;
+    margin-bottom: ${tagMargin};
+    flex-shrink: 0;
+  }
+  .title {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: ${titleSize};
+    font-weight: 700;
+    color: ${text};
+    line-height: 1.25;
+    margin-bottom: ${titleMargin};
+    flex-shrink: 0;
+  }
+  .sub {
+    font-size: ${subSize};
+    color: ${muted};
+    line-height: 1.7;
+    flex: 1;
+    overflow: hidden;
+  }
+  .divider {
+    height: 1px;
+    background: ${text};
+    opacity: 0.12;
+    margin: ${dividerMargin};
+    flex-shrink: 0;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand { font-size: 12px; font-weight: 700; color: ${text}; letter-spacing: 0.5px; }
+  .tags { font-size: 10px; color: ${muted}; opacity: 0.7; }
+</style>
+</head>
+<body>
+<div class="post">
+  <div class="accent-bar"></div>
+  <div class="body">
+    <div class="tag">${name}</div>
+    <div class="title">在這裡放<br>主標題文字</div>
+    <div class="sub">副標說明放這裡，簡短有力，2–3 句話即可，讓受眾一眼抓到重點。</div>
+    <div class="divider"></div>
+    <div class="foot">
+      <div class="brand">${bottomInfo}</div>
+      <div class="tags">#hashtag #tag</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>`;
 }
 
 // ════════════════════════════════════════════
