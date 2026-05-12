@@ -5,6 +5,31 @@
 
 ---
 
+## [1.3.0] — 2026-05-12
+
+### ✨ 新增
+
+- **IG 圖片模板**：模板產生器新增「📸 IG 圖片」格式，支援兩種比例：
+  - 1:1 方形貼文（1080×1080 px）
+  - 9:16 限時動態（1080×1920 px）
+  - 每種比例提供 iframe 視覺預覽 + 完整設計規格書（色彩、字體、間距、結構骨架、製作工具建議）
+
+### 🐛 修復
+
+- **Email / IG 子分頁互相干擾**：`switchEmailSub()` 改為只清除 `#email-subtabs` 內的按鈕 active 狀態，避免誤清 IG 子分頁；新增 `switchIgSub()` 同理只清 `#ig-subtabs`
+
+### 🚀 部署
+
+- **主程式改名**：`julia-design-system.html` → `index.html`，符合 GitHub Pages 慣例
+- **啟用 GitHub Pages**：repo 改為 public，Pages 部署於 `main` branch 根目錄
+- **網頁連結**：[https://juliachangtw.github.io/julia-design-system/](https://juliachangtw.github.io/julia-design-system/)
+
+### 📝 文件
+
+- **README 全面更新**：加入網頁連結、IG 功能說明、正確的專案結構（含 `js/` 資料夾）、修正所有 markdown lint 警告
+
+---
+
 ## [1.2.0] — 2026-04-22
 
 ### ✨ 新增
