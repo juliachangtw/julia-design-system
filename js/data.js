@@ -176,6 +176,31 @@ const BUILTIN_STYLES = {
   </div>
 </div>`,
   },
+  groupkit_landing: {
+    id: "groupkit_landing",
+    name: "柔霧粉紫・長頁敘事風",
+    desc: "暖白、淡粉紫漸層與深紫數字區，適合數位產品、課程與互動式 Landing Page。完整規格見 docs/design-references/ecsoga-groupkit/DESIGN.md。",
+    colors: ["#fffdfa", "#221d3a", "#ca2860", "#625b73"],
+    colorNames: ["暖白", "深墨紫", "莓紅", "次要"],
+    builtin: true,
+    previewHtml: `
+<div style="box-sizing:border-box;background:linear-gradient(130deg,#fffdfa,#fff6f2 54%,#f8f2ff);padding:12px 15px;height:160px;display:flex;flex-direction:column;justify-content:center;gap:9px;font-family:system-ui,'Noto Sans TC',sans-serif;">
+  <div style="display:flex;gap:12px;align-items:center;">
+    <div style="flex:1;min-width:0;">
+      <div style="display:inline-block;background:#ffe2eb;color:#ca2860;border-radius:12px;padding:3px 7px;font-size:9px;font-weight:700;">數位產品展示</div>
+      <div style="color:#221d3a;font-size:15px;font-weight:800;line-height:1.25;margin-top:5px;">讓複雜流程<br><span style="color:#ca2860;">變得簡單</span></div>
+      <div style="font-size:10px;color:#625b73;margin-top:4px;">一步一步，看見成果</div>
+    </div>
+    <div style="flex:1;min-width:0;background:#fff;border:1px solid #e8e2eb;border-radius:12px;padding:9px;box-shadow:0 6px 16px rgba(34,29,58,.10);">
+      <div style="display:flex;gap:4px;align-items:center;"><span style="width:16px;height:16px;border-radius:50%;background:#ffe2eb;flex:none;"></span><span style="font-size:10px;font-weight:700;color:#221d3a;">互動工具</span></div>
+      <div style="height:6px;background:#f8f2ff;border-radius:4px;margin-top:7px;"></div>
+      <div style="height:6px;background:#ffe2eb;border-radius:4px;width:70%;margin-top:5px;"></div>
+      <div style="height:6px;background:#087f65;border-radius:4px;width:45%;margin-top:5px;"></div>
+    </div>
+  </div>
+  <div style="background:#2a2350;border-radius:9px;color:#fff;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;"><span>理解 → 體驗 → 行動</span><span style="color:#ffabba;">查看流程</span></div>
+</div>`,
+  },
 };
 
 // ════════════════════════════════════════════
